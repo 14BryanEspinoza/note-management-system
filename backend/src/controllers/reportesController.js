@@ -8,10 +8,10 @@ exports.getReporteGeneral = async (req, res) => {
     const estudiantes = await Estudiante.findAll({ include: Nota });
 
     const reporte = estudiantes.map((est) => {
-      const notas = est.Notas.map((n) => parseFloat(n.calificacion));
+      const calificaciones = est.Nota.map((n) => parseFloat(n.calificacion));
       const promedio =
-        notas.length > 0
-          ? (notas.reduce((a, b) => a + b) / notas.length).toFixed(2)
+        calificaciones.length > 0
+          ? (calificaciones.reduce((a, b) => a + b) / calificaciones.length).toFixed(2)
           : 0;
 
       return {
@@ -20,7 +20,7 @@ exports.getReporteGeneral = async (req, res) => {
         numeroIdentificacion: est.numeroIdentificacion,
         grado: est.grado,
         promedio: parseFloat(promedio),
-        cantidadNotas: notas.length,
+        cantidadNotas: calificaciones.length,
       };
     });
 
@@ -50,15 +50,65 @@ exports.getEstadisticas = async (req, res) => {
     const peorCalificacion =
       calificaciones.length > 0 ? Math.min(...calificaciones) : 0;
 
+    const estudiantes = await Estudiante.findAll({ include: Nota });
+    const estudiantesPorDebajo60 = estudiantes.filter((est) => {
+      if (!est.Nota || est.Nota.length === 0) return false;
+      const calificaciones = est.Nota.map((n) => parseFloat(n.calificacion));
+      const promedio = calificaciones.reduce((a, b) => a + b) / calificaciones.length;
+      return promedio < 60;
+    }).length;
+
     res.json({
       totalEstudiantes,
       totalNotas,
       promedioGeneral: parseFloat(promedioGeneral),
       mejorCalificacion,
       peorCalificacion,
-      estudiantesPorDebajo60: await Nota.count({
-        where: { calificacion: { [Op.lt]: 60 } },
-      }),
+      estudiantesPorDebajo60,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// Reporte individual de estudiante
+exports.getReporteByEstudiante = async (req, res) => {
+  try {
+    const estudiante = await Estudiante.findByPk(req.params.id, {
+      include: Nota,
+    });
+    if (!estudiante) {
+      return res.status(404).json({ error: "Estudiante no encontrado" });
+    }
+
+    const notas = estudiante.Nota.map((n) => ({
+      id: n.id,
+      materia: n.materia,
+      calificacion: parseFloat(n.calificacion),
+      fecha: n.createdAt,
+    }));
+
+    const calificaciones = notas.map((n) => n.calificacion);
+    const promedio =
+      calificaciones.length > 0
+        ? parseFloat(
+            (
+              calificaciones.reduce((a, b) => a + b) / calificaciones.length
+            ).toFixed(2),
+          )
+        : 0;
+
+    res.json({
+      estudiante: {
+        id: estudiante.id,
+        nombre: `${estudiante.nombre} ${estudiante.apellido}`,
+        numeroIdentificacion: estudiante.numeroIdentificacion,
+        grado: estudiante.grado,
+        correo: estudiante.correo,
+      },
+      promedio,
+      totalNotas: notas.length,
+      notas,
     });
   } catch (error) {
     res.status(500).json({ error: error.message });

@@ -4,37 +4,12 @@ import "../style/LandingPage.css";
 function LandingPage() {
   return (
     <div className="landing-page">
-      {/* Header */}
-      <header className="header">
-        <nav className="navbar">
-          <div className="nav-container">
-            <h1 className="logo">UNM Ricardo Morales Avilés</h1>
-            <ul className="nav-links">
-              <li>
-                <a href="#inicio">Inicio</a>
-              </li>
-              <li>
-                <a href="#acerca">Acerca de</a>
-              </li>
-              <li>
-                <a href="#contacto">Contacto</a>
-              </li>
-              <li>
-                <Link to="/dashboard" className="btn-acceder">
-                  Acceder
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </nav>
-      </header>
-
       {/* Hero Section */}
       <section id="inicio" className="hero">
         <div className="hero-content">
           <h2>Bienvenido a UNM Ricardo Morales Avilés</h2>
           <p>Formando profesionales con excelencia académica</p>
-          <Link to="/dashboard" className="btn-principal">
+          <Link to="/estudiantes" className="btn-principal">
             Ingresar al Sistema
           </Link>
         </div>
@@ -96,18 +71,18 @@ function LandingPage() {
           <h2>Características del Sistema</h2>
           <div className="caracteristicas-grid">
             <div className="caracteristica-card">
-              <h4>👥 Gestión de Estudiantes</h4>
+              <h4>Gestión de Estudiantes</h4>
               <p>
                 Registro completo de estudiantes con información básica y
                 académica
               </p>
             </div>
             <div className="caracteristica-card">
-              <h4>📝 Registro de Notas</h4>
+              <h4>Registro de Notas</h4>
               <p>Sistema intuitivo para ingresar y gestionar calificaciones</p>
             </div>
             <div className="caracteristica-card">
-              <h4>📊 Reportes</h4>
+              <h4>Reportes</h4>
               <p>Análisis detallados del desempeño académico estudiantil</p>
             </div>
           </div>

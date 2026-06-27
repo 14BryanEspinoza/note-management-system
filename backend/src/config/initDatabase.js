@@ -4,11 +4,12 @@ const Nota = require("../models/Nota");
 
 const initDatabase = async () => {
   try {
-    await sequelize.sync({ alter: true });
+    // Limpiar tabla backup de alter anterior si existe
+    await sequelize.query("DROP TABLE IF EXISTS Estudiantes_backup;");
+    await sequelize.sync();
     console.log("✅ Base de datos sincronizada correctamente");
   } catch (error) {
-    console.error("❌ Error al sincronizar base de datos:", error);
-    process.exit(1);
+    console.error("❌ Error al sincronizar base de datos:", error.message);
   }
 };
 

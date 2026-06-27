@@ -12,6 +12,9 @@ function Navbar() {
           <Link to="/">Inicio</Link>
         </li>
         <li>
+          <Link to="/dashboard">Dashboard</Link>
+        </li>
+        <li>
           <Link to="/estudiantes">Estudiantes</Link>
         </li>
         <li>
