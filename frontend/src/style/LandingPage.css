@@ -1,9 +1,9 @@
 /* Hero Section */
 .hero {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-  color: var(--white);
-  padding: 6rem 2rem;
   text-align: center;
+  padding: 6rem 2rem;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
 }
 
 .hero-content h2 {
@@ -17,14 +17,14 @@
 }
 
 .btn-principal {
-  display: inline-block;
-  background-color: var(--white);
-  color: var(--primary);
-  padding: 0.8rem 2rem;
-  border-radius: 5px;
-  text-decoration: none;
-  font-weight: bold;
   transition: transform 0.3s;
+  text-decoration: none;
+  display: inline-block;
+  font-weight: bold;
+  padding: 0.8rem 2.5rem;
+  border-radius: 0.5rem;
+  color: var(--dark );
+  background-color: var(--white);
 }
 
 .btn-principal:hover {
@@ -46,40 +46,40 @@
 
 .acerca-de h2 {
   text-align: center;
-  margin-bottom: 3rem;
   font-size: 2rem;
+  margin-bottom: 3rem;
   color: var(--primary);
 }
 
 .info-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
   margin-bottom: 3rem;
+  gap: 2rem;
 }
 
 .info-card {
-  background-color: var(--white);
+  border-radius: 0.5rem;
   padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  background-color: var(--white);
 }
 
 .info-card h3 {
-  color: var(--primary);
   margin-bottom: 1rem;
+  color: var(--primary);
 }
 
 .datos-colegio {
-  background-color: var(--white);
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  background-color: var(--white);
 }
 
 .datos-colegio h3 {
-  color: var(--primary);
   margin-bottom: 1rem;
+  color: var(--primary);
 }
 
 .datos-colegio ul {
@@ -88,7 +88,7 @@
 
 .datos-colegio li {
   padding: 0.5rem 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 2px solid #ddd;
 }
 
 .datos-colegio li:last-child {
@@ -102,8 +102,8 @@
 
 .caracteristicas h2 {
   text-align: center;
-  margin-bottom: 3rem;
   font-size: 2rem;
+  margin-bottom: 3rem;
   color: var(--primary);
 }
 
@@ -114,26 +114,34 @@
 }
 
 .caracteristica-card {
-  background-color: var(--light-gray);
-  padding: 2rem;
-  border-radius: 8px;
   text-align: center;
+  padding: 2rem;
+  border-radius: 0.5rem;
   border-top: 4px solid var(--secondary);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  background-color: var(--light-gray);
 }
 
 .caracteristica-card h4 {
-  color: var(--primary);
-  margin-bottom: 1rem;
   font-size: 1.3rem;
+  margin-bottom: 1rem;
+  color: var(--primary);
 }
 
 /* Footer */
 .footer {
-  background-color: var(--primary);
-  color: var(--white);
   text-align: center;
   padding: 2rem;
   margin-top: 4rem;
+  color: var(--white);
+  background-color: var(--primary);
+}
+
+footer h2 {
+  font-family: cursive;
+  font-style: italic;
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
 }
 
 /* Responsive */

@@ -7,9 +7,9 @@ function LandingPage() {
       {/* Hero Section */}
       <section id="inicio" className="hero">
         <div className="hero-content">
-          <h2>Bienvenido a UNM Ricardo Morales Avilés</h2>
+          <h2>Bienvenido a UNM - Ricardo Morales Avilés</h2>
           <p>Formando profesionales con excelencia académica</p>
-          <Link to="/estudiantes" className="btn-principal">
+          <Link to="/dashboard" className="btn-principal">
             Ingresar al Sistema
           </Link>
         </div>
@@ -54,10 +54,6 @@ function LandingPage() {
                 <strong>Teléfono:</strong> +505 2298-8580
               </li>
               <li>
-                <strong>Lema:</strong> "Después del primer paso, no pararemos de
-                andar jamas"
-              </li>
-              <li>
                 <strong>Años de Fundación:</strong> 4 años
               </li>
             </ul>
@@ -91,6 +87,7 @@ function LandingPage() {
 
       {/* Footer */}
       <footer className="footer">
+        <h2>Después Del Primer Paso, No Pararemos De Andar Jamas</h2>
         <p>
           &copy; 2026 UNM Ricardo Morales Avilés. Todos los derechos reservados.
         </p>

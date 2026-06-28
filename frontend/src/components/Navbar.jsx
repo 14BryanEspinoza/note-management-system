@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import "../style/Navbar.css";
+import logo from "../assets/logo.png";
 
 function Navbar() {
   return (
     <nav className="navbar-main">
       <div className="nav-brand">
-        <h1>📚 UNM - Sistema de Notas</h1>
+        <img src={logo} alt="Logo de la UNM Ricardo Morales Avilés" />
       </div>
       <ul className="nav-menu">
         <li>

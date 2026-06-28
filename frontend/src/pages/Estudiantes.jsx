@@ -64,11 +64,6 @@ function Estudiantes() {
 
       {error && <div className="alert-error">{error}</div>}
 
-      <EstudiantesForm
-        onSubmit={handleSubmit}
-        estudianteEditar={estudianteEditar}
-      />
-
       {loading ? (
         <p>Cargando...</p>
       ) : (
@@ -78,6 +73,11 @@ function Estudiantes() {
           onDelete={handleDelete}
         />
       )}
+
+      <EstudiantesForm
+        onSubmit={handleSubmit}
+        estudianteEditar={estudianteEditar}
+      />
     </div>
   );
 }
