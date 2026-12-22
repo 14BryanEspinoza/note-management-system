@@ -79,21 +79,40 @@ los entregables académicos existentes.
 
 **Objetivo:** no perder trabajo actual y dejar una base reproducible antes de refactorizar.
 
-- [ ] **F0-1** Confirmar D1–D8 y registrar la decisión en este archivo.
-- [ ] **F0-2** Revisar y preservar el working tree de `note-management-system`: decidir
+- [x] **F0-1** Confirmar D1–D8 y registrar la decisión en este archivo.
+      **Evidencia:** D2 = pnpm workspaces; D1, D3–D8 confirmadas por el usuario.
+- [x] **F0-2** Revisar y preservar el working tree de `note-management-system`: decidir
       si los 3 docs borrados se restauran y archivan en `docs/legacy/` o se eliminan
       en un commit explícito; revisar el diff de `Navbar.css`.
-- [ ] **F0-3** Resolver lockfiles según D2 (conservar uno solo, borrar/ignorar el otro).
-- [ ] **F0-4** Crear `develop` desde `main` y una rama feature para la primera fase;
+      **Evidencia:** `development-steps.md`, `problem.md` y `project-guide.md` se
+      restauraron desde `HEAD` (contenido preservado); el cambio local de `Navbar.css`
+      se conservó en el commit baseline `35a627d`.
+- [x] **F0-3** Resolver lockfiles según D2 (conservar uno solo, borrar/ignorar el otro).
+      **Evidencia:** se eliminaron `backend/package-lock.json` y
+      `frontend/package-lock.json`; se conservó `frontend/pnpm-lock.yaml` hasta crear el
+      workspace raíz en Fase 1.
+- [x] **F0-4** Crear `develop` desde `main` y una rama feature para la primera fase;
       no tocar `main` directamente.
-- [ ] **F0-5** Ejecutar baseline: instalar dependencias, `lint`, `build`, `start` y
+      **Evidencia:** ramas `develop` y `chore/phase-0-baseline` creadas y subidas a
+      `origin`.
+- [x] **F0-5** Ejecutar baseline: instalar dependencias, `lint`, `build`, `start` y
       health check; registrar fallos actuales sin arreglarlos todavía.
-- [ ] **F0-6** Revisar si se conserva la base de datos local `backend/database.sqlite`
+      **Evidencia:** `pnpm lint` en frontend falla con 17 errores (imports sin usar,
+      hooks/react-compiler); `pnpm build` pasa; backend arranca en puerto 5055 y
+      `GET /api/health` responde 200 (con `X-Powered-By` y CORS abierto, a corregir).
+- [x] **F0-6** Revisar si se conserva la base de datos local `backend/database.sqlite`
       o se reconstruye con seed según D3.
-- [ ] **F0-7** Crear/actualizar `README` inicial del nuevo enfoque y decidir si se crea
+      **Evidencia:** la DB local está vacía (0 estudiantes, 0 notas) y está ignorada
+      por git; se reconstruirá con el seed canónico en Fase 2.
+- [x] **F0-7** Crear/actualizar `README` inicial del nuevo enfoque y decidir si se crea
       remoto GitHub ahora o en Fase 8.
+      **Evidencia:** repo público creado en
+      `https://github.com/14BryanEspinoza/note-management-system`, remoto `origin`,
+      descripción, topics y protección básica de `main` configurados; README completo
+      queda para Fase 8.
 
-**Salida:** working tree reconciliado, decisiones registradas, baseline ejecutado.
+**Salida:** working tree reconciliado, decisiones registradas, baseline ejecutado y
+repo remoto inicializado.
 
 ### Fase 1 — Tooling, arquitectura y calidad base
 
