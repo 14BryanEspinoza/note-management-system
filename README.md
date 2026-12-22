@@ -1,7 +1,8 @@
 # Sistema de Gestión Académica
 
 Sistema web para la gestión de estudiantes, notas y reportes académicos. Desarrollado
-con React + Vite (frontend) y Node.js + Express + Sequelize + SQLite (backend).
+con TypeScript en frontend y backend: React + Vite (frontend) y Node.js + Express +
+Sequelize + SQLite (backend).
 
 > **Estado:** proyecto en consolidación y modernización para portafolio. El plan de
 > trabajo por fases está en
@@ -13,51 +14,76 @@ con React + Vite (frontend) y Node.js + Express + Sequelize + SQLite (backend).
 
 ## Requisitos
 
-- Node.js 20.19+ (recomendado 22 LTS)
+- Node.js 20.19+ o 22 LTS (recomendado 22; ver `.nvmrc`)
 - pnpm 12+
 
 ## Instalación y ejecución
 
-### Backend
+Instalar dependencias del workspace desde la raíz:
 
 ```bash
-pnpm --dir backend install
-pnpm --dir backend start
-# API en http://localhost:5000
+pnpm install
 ```
 
-### Frontend
+Ejecutar backend y frontend en desarrollo:
 
 ```bash
-pnpm --dir frontend install
-pnpm --dir frontend dev
-# App en http://localhost:5173
+pnpm dev
+# Backend: http://localhost:5000
+# Frontend: http://localhost:5173 (proxy /api -> backend)
 ```
 
-> En Fase 1 se unifican ambos paquetes en un workspace pnpm raíz con scripts
-> `dev`, `build`, `lint`, `test` y `seed`.
+También se pueden ejecutar por separado:
+
+```bash
+pnpm dev:backend
+pnpm dev:frontend
+```
+
+> El frontend usa `VITE_API_URL` si está definido; en su defecto usa `/api`, que en
+> desarrollo pasa por el proxy de Vite. Copiar `frontend/.env.example` y
+> `backend/.env.example` si se necesitan variables locales.
+
+## Scripts raíz
+
+| Script               | Descripción                                         |
+| -------------------- | --------------------------------------------------- |
+| `pnpm dev`           | Ejecuta backend y frontend en modo desarrollo       |
+| `pnpm dev:backend`   | Ejecuta solo el backend (`tsx watch`)               |
+| `pnpm dev:frontend`  | Ejecuta solo el frontend (Vite)                     |
+| `pnpm build`         | Compila backend (`tsc`) y frontend (`vite build`)   |
+| `pnpm start`         | Inicia el backend compilado (`node dist/server.js`) |
+| `pnpm lint`          | Ejecuta ESLint en todos los paquetes                |
+| `pnpm format`        | Formatea el código con Prettier                     |
+| `pnpm format:check`  | Verifica el formato sin escribir                    |
+| `pnpm typecheck`     | Verifica tipos de TypeScript en ambos paquetes      |
+| `pnpm check`         | Ejecuta format:check, lint, typecheck y build       |
+| `pnpm test`          | Ejecuta Vitest (sin tests todavía; ver Fase 6)      |
+| `pnpm test:coverage` | Ejecuta Vitest con cobertura                        |
+| `pnpm seed`          | Placeholder; el seed se implementa en Fase 3        |
+| `pnpm smoke`         | Placeholder; el smoke E2E se implementa en Fase 6   |
 
 ## Estructura
 
-- `backend/` — API REST con Express, Sequelize ORM y SQLite.
-- `frontend/` — Aplicación React con Vite, React Router, Axios y Chart.js.
+- `backend/` — API REST con Express, Sequelize ORM y SQLite (TypeScript).
+- `frontend/` — Aplicación React con Vite, React Router, Axios y Chart.js (TypeScript).
 - `odd/tasks/` — Plan de trabajo y evidencia por fase.
 
 ## Endpoints API
 
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/api/health` | Health check |
-| GET | `/api/estudiantes` | Listar estudiantes |
-| POST | `/api/estudiantes` | Crear estudiante |
-| PUT | `/api/estudiantes/:id` | Actualizar estudiante |
-| DELETE | `/api/estudiantes/:id` | Eliminar estudiante |
-| GET | `/api/notas` | Listar notas |
-| POST | `/api/notas` | Registrar nota |
-| PUT | `/api/notas/:id` | Actualizar nota |
-| DELETE | `/api/notas/:id` | Eliminar nota |
-| GET | `/api/reportes/general` | Reporte general |
-| GET | `/api/reportes/estadisticas` | Estadísticas |
-| GET | `/api/reportes/estudiante/:id` | Reporte individual |
+| Método | Endpoint                       | Descripción           |
+| ------ | ------------------------------ | --------------------- |
+| GET    | `/api/health`                  | Health check          |
+| GET    | `/api/estudiantes`             | Listar estudiantes    |
+| POST   | `/api/estudiantes`             | Crear estudiante      |
+| PUT    | `/api/estudiantes/:id`         | Actualizar estudiante |
+| DELETE | `/api/estudiantes/:id`         | Eliminar estudiante   |
+| GET    | `/api/notas`                   | Listar notas          |
+| POST   | `/api/notas`                   | Registrar nota        |
+| PUT    | `/api/notas/:id`               | Actualizar nota       |
+| DELETE | `/api/notas/:id`               | Eliminar nota         |
+| GET    | `/api/reportes/general`        | Reporte general       |
+| GET    | `/api/reportes/estadisticas`   | Estadísticas          |
+| GET    | `/api/reportes/estudiante/:id` | Reporte individual    |
 
 > En Fase 3 se agregan autenticación, contactos y protección de endpoints.

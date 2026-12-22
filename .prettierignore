@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+odd/
+development-steps.md
+problem.md
+project-guide.md
+LICENSE
