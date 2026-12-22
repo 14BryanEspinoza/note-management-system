@@ -1,9 +1,10 @@
-const express = require("express");
-const router = express.Router();
-const reportesController = require("../controllers/reportesController");
+import { Router } from "express";
+import * as reportesController from "../controllers/reportesController";
+
+const router = Router();
 
 router.get("/general", reportesController.getReporteGeneral);
 router.get("/estadisticas", reportesController.getEstadisticas);
 router.get("/estudiante/:id", reportesController.getReporteByEstudiante);
 
-module.exports = router;
+export default router;
