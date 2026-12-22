@@ -1,7 +1,17 @@
-import React from "react";
+import type { Estudiante } from "../types";
 import "../style/Table.css";
 
-function EstudiantesTable({ estudiantes, onEdit, onDelete }) {
+interface EstudiantesTableProps {
+  estudiantes: Estudiante[];
+  onEdit: (estudiante: Estudiante) => void;
+  onDelete: (id: number) => void;
+}
+
+function EstudiantesTable({
+  estudiantes,
+  onEdit,
+  onDelete,
+}: EstudiantesTableProps) {
   return (
     <table className="table">
       <thead>

@@ -1,24 +1,21 @@
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import NotasForm from "../components/NotasForm";
 import NotasTable from "../components/NotasTable";
 import { notasService } from "../services/api";
+import type { Nota, NotaPayload } from "../types";
 import "../style/PageContent.css";
 
 function Notas() {
-  const [notas, setNotas] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [notaEditar, setNotaEditar] = useState(null);
+  const [notas, setNotas] = useState<Nota[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notaEditar, setNotaEditar] = useState<Nota | null>(null);
 
-  useEffect(() => {
-    loadNotas();
-  }, []);
-
-  const loadNotas = async () => {
+  const loadNotas = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await notasService.getAll();
-      setNotas(response.data);
+      const { data } = await notasService.getAll();
+      setNotas(data);
       setError(null);
     } catch (err) {
       setError("Error al cargar notas");
@@ -26,16 +23,40 @@ function Notas() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleSubmit = async (formData) => {
+  useEffect(() => {
+    let active = true;
+
+    notasService
+      .getAll()
+      .then(({ data }) => {
+        if (!active) return;
+        setNotas(data);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError("Error al cargar notas");
+        console.error(err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSubmit = async (formData: NotaPayload) => {
     try {
       if (notaEditar) {
         await notasService.update(notaEditar.id, formData);
       } else {
         await notasService.create(formData);
       }
-      loadNotas();
+      await loadNotas();
       setNotaEditar(null);
     } catch (err) {
       setError("Error al guardar nota");
@@ -43,11 +64,11 @@ function Notas() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: number) => {
     if (window.confirm("¿Está seguro de eliminar esta nota?")) {
       try {
         await notasService.delete(id);
-        loadNotas();
+        await loadNotas();
       } catch (err) {
         setError("Error al eliminar nota");
         console.error(err);
@@ -61,7 +82,11 @@ function Notas() {
 
       {error && <div className="alert-error">{error}</div>}
 
-      <NotasForm onSubmit={handleSubmit} notaEditar={notaEditar} />
+      <NotasForm
+        key={notaEditar?.id ?? "new"}
+        onSubmit={handleSubmit}
+        notaEditar={notaEditar}
+      />
 
       {loading ? (
         <p>Cargando...</p>

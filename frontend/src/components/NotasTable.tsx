@@ -1,7 +1,13 @@
-import React from "react";
+import type { Nota } from "../types";
 import "../style/Table.css";
 
-function NotasTable({ notas, onEdit, onDelete }) {
+interface NotasTableProps {
+  notas: Nota[];
+  onEdit: (nota: Nota) => void;
+  onDelete: (id: number) => void;
+}
+
+function NotasTable({ notas, onEdit, onDelete }: NotasTableProps) {
   return (
     <table className="table">
       <thead>

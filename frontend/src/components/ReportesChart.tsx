@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -9,8 +8,11 @@ import {
   Title,
   Tooltip,
   Legend,
+  type ChartData,
+  type ChartOptions,
 } from "chart.js";
-import { Line, Bar } from "react-chartjs-2";
+import { Line } from "react-chartjs-2";
+import type { ReporteGeneralItem } from "../types";
 
 ChartJS.register(
   CategoryScale,
@@ -23,15 +25,21 @@ ChartJS.register(
   Legend,
 );
 
-function ReportesChart({ estudiantes }) {
+interface ReportesChartProps {
+  estudiantes: ReporteGeneralItem[];
+}
+
+function ReportesChart({ estudiantes }: ReportesChartProps) {
   if (!estudiantes || estudiantes.length === 0) {
     return <p>No hay datos para mostrar</p>;
   }
 
-  const labels = estudiantes.map((e) => `${e.nombre} ${e.apellido}`);
-  const promedios = estudiantes.map((e) => parseFloat(e.promedio));
+  const labels = estudiantes.map((estudiante) => estudiante.nombre);
+  const promedios = estudiantes.map((estudiante) =>
+    Number(estudiante.promedio),
+  );
 
-  const chartData = {
+  const chartData: ChartData<"line"> = {
     labels,
     datasets: [
       {
@@ -46,7 +54,7 @@ function ReportesChart({ estudiantes }) {
     ],
   };
 
-  const options = {
+  const options: ChartOptions<"line"> = {
     responsive: true,
     plugins: {
       legend: {

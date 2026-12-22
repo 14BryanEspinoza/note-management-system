@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { reportesService } from "../services/api";
+import type { Estadisticas } from "../types";
 import "../style/PageContent.css";
 
-const styles = {
+const styles: Record<string, CSSProperties> = {
   statsGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
@@ -41,24 +42,28 @@ const styles = {
 };
 
 function Dashboard() {
-  const [stats, setStats] = useState(null);
+  const [stats, setStats] = useState<Estadisticas | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadStats();
-  }, []);
+    let active = true;
 
-  const loadStats = async () => {
-    try {
-      setLoading(true);
-      const response = await reportesService.getEstadisticas();
-      setStats(response.data);
-    } catch (err) {
-      console.error("Error al cargar estadísticas:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    reportesService
+      .getEstadisticas()
+      .then(({ data }) => {
+        if (active) setStats(data);
+      })
+      .catch((err: unknown) => {
+        console.error("Error al cargar estadísticas:", err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="page-content">

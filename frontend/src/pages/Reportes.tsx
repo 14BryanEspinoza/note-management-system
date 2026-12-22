@@ -1,35 +1,43 @@
-import React, { useEffect, useState } from "react";
-import { reportesService } from "../services/api";
+import { useEffect, useState } from "react";
 import ReportesChart from "../components/ReportesChart";
+import { reportesService } from "../services/api";
+import type { Estadisticas, ReporteGeneralItem } from "../types";
 import "../style/Reportes.css";
 
 function Reportes() {
-  const [reporteGeneral, setReporteGeneral] = useState([]);
-  const [estadisticas, setEstadisticas] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [reporteGeneral, setReporteGeneral] = useState<ReporteGeneralItem[]>(
+    [],
+  );
+  const [estadisticas, setEstadisticas] = useState<Estadisticas | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadReportes();
-  }, []);
+    let active = true;
 
-  const loadReportes = async () => {
-    try {
-      setLoading(true);
-      const [respGeneral, respEstadisticas] = await Promise.all([
-        reportesService.getReporteGeneral(),
-        reportesService.getEstadisticas(),
-      ]);
-      setReporteGeneral(respGeneral.data);
-      setEstadisticas(respEstadisticas.data);
-      setError(null);
-    } catch (err) {
-      setError("Error al cargar reportes");
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    Promise.all([
+      reportesService.getReporteGeneral(),
+      reportesService.getEstadisticas(),
+    ])
+      .then(([respGeneral, respEstadisticas]) => {
+        if (!active) return;
+        setReporteGeneral(respGeneral.data);
+        setEstadisticas(respEstadisticas.data);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setError("Error al cargar reportes");
+        console.error(err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (loading)
     return (
