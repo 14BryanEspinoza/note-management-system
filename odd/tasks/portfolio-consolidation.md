@@ -1,0 +1,366 @@
+# Sistema de Gestión Académica — Consolidación y modernización para portafolio
+
+## Objetivo
+
+Convertir `note-management-system` en el proyecto principal y completo del portafolio,
+tomando lo mejor de `proyecto-web` (autenticación, contactos, reportes, tema,
+accesibilidad, licencia y documentación) sin perder el stack moderno React + Vite ni
+los entregables académicos existentes.
+
+- **Base principal:** `note-management-system` (React 19 + Vite 8 + React Router 7 +
+  Chart.js + Axios; Express 5 + Sequelize 6 + SQLite).
+- **Donante:** `proyecto-web` (referencia de features, estilos, auth y docs; no se
+  modifica salvo que se decida archivar/limpiar al final).
+- **Idioma:** UI, README, documentación pública y entregables en español; código,
+  configuración, identificadores nuevos y commits en inglés.
+- **Forma de trabajo:** ODD con este archivo como fuente de verdad, GitHub Flow
+  (rama feature → `develop` → PR final a `main`), Conventional Commits sin atribución
+  de IA, verificación real por fase y aprobación explícita antes de implementar.
+- **Objetivo de portafolio:** demo pública funcionando, README de nivel profesional
+  con capturas, arquitectura, API, tests, CI, accesibilidad y despliegue reproducible.
+
+## Estado actual resumido
+
+### `note-management-system` (base)
+
+- Frontend con 5 rutas: landing, dashboard, estudiantes, notas y reportes; gráficos
+  con Chart.js; build Vite con React Compiler; ESLint configurado.
+- Backend con estudiantes, notas y reportes; Sequelize + SQLite; sin autenticación,
+  contactos, validación ni seed.
+- Problemas detectados: `initDatabase()` no se espera y borra `Estudiantes_backup` en
+  cada arranque; `database.js` hardcodea la ruta SQLite; `update(req.body)` permite
+  mass assignment; errores filtran `error.message`/SQL; CORS abierto; sin 404/error
+  handler; `index.html` tiene `lang="en"`, título genérico y favicon inexistente;
+  Gráfico de reportes arma etiquetas con `e.apellido` cuando el backend solo devuelve
+  `nombre` → labels `"Nombre Apellido undefined"`; formularios sin labels ni
+  accesibilidad; imports sin usar y warnings de hooks que probablemente rompen lint.
+- Modelo `Estudiante` con `grado` libre; falta migrar a `anio`/`trimestre` como en
+  `proyecto-web`.
+- Sin tests, CI, Docker, deploy, formatter ni scripts raíz; hay dos lockfiles
+  (`package-lock.json` y `pnpm-lock.yaml` sin trackear); árbol sucio con 3 docs
+  borrados (`development-steps.md`, `problem.md`, `project-guide.md`) y
+  `frontend/src/style/Navbar.css` modificado.
+- README desactualizado (dice Node 16+, Vite 8 requiere Node 20.19+/22.12+).
+
+### `proyecto-web` (donante)
+
+- Aporta: login con scrypt + sesiones de 8 h, guardia de rutas, contactos, reportes
+  con estadísticas, CSV e impresión/PDF, tema claro/oscuro persistente, menú móvil,
+  `prefers-reduced-motion`, tokens de diseño, seed, licencia Apache-2.0 y entregables
+  académicos.
+- No copiar tal cual: `express.static` sobre la raíz completa, `API_URL` hardcodeada,
+  open redirect `?redir=`, escape insuficiente en atributos HTML, credenciales
+  `admin/admin123` siempre visibles y `sync({force:true})` destructivo.
+- Entregables y capturas deben preservarse; el repo donante puede quedar como archivo
+  académico o fuente de assets/docs según decisión D7.
+
+## Decisiones técnicas propuestas (confirmar antes de Fase 1)
+
+| # | Decisión | Recomendación | Alternativa |
+|---|---|---|---|
+| D1 | Lenguaje | Migrar frontend y backend a **TypeScript** para portafolio | Mantener JavaScript actual |
+| D2 | Workspace y gestor | **pnpm workspaces** con un solo `pnpm-lock.yaml` raíz; eliminar `package-lock.json` | npm workspaces con `package-lock.json` |
+| D3 | Modelo de estudiante | Adoptar **`anio` (1–5) + `trimestre` (1–3)** y recrear/seedear DB; migrar datos locales existentes si se conservan | Mantener `grado` texto libre |
+| D4 | Autenticación | Portar **sesiones server-side** (`Usuario` + `Sesion`, scrypt, token Bearer, expiración) endurecidas con rate limit y limpieza | JWT stateless; o cookie httpOnly si se elige single-origin |
+| D5 | Estilos | Mantener **CSS con design tokens** portado de `proyecto-web` (tema oscuro, print, responsive) | Migrar a Tailwind CSS |
+| D6 | Deploy | **Vercel (frontend) + Render/Railway/Fly con volumen persistente SQLite (backend)** | Un solo Docker en VPS; o single-service Express sirviendo build + API |
+| D7 | Entregables y assets | Portar licencia Apache-2.0, tokens, imágenes, seed y documentación técnica; dejar informes académicos del donante en su repo y enlazarlos | Copiar/adaptar todos los entregables al nuevo repo |
+| D8 | Repo y licencia | Repo público en GitHub **`14BryanEspinoza/note-management-system`**, Apache-2.0, `develop` + `main` protegida | Solo local / otra licencia |
+
+> Decisiones confirmadas por el usuario: D1, D3–D8 con la recomendación marcada;
+> D2 con **pnpm workspaces**. Repo destino autorizado:
+> `https://github.com/14BryanEspinoza/note-management-system`.
+> El nombre de la URL pública y la estrategia de deploy pueden ajustarse al crear el
+> hosting. Si se elige single-origin para cookies httpOnly, cambiar D6/D4.
+
+## Fases propuestas
+
+### Fase 0 — Preservación, decisiones y baseline
+
+**Objetivo:** no perder trabajo actual y dejar una base reproducible antes de refactorizar.
+
+- [x] **F0-1** Confirmar D1–D8 y registrar la decisión en este archivo.
+      **Evidencia:** D2 = pnpm workspaces; D1, D3–D8 confirmadas por el usuario.
+- [x] **F0-2** Revisar y preservar el working tree de `note-management-system`: decidir
+      si los 3 docs borrados se restauran y archivan en `docs/legacy/` o se eliminan
+      en un commit explícito; revisar el diff de `Navbar.css`.
+      **Evidencia:** `development-steps.md`, `problem.md` y `project-guide.md` se
+      restauraron desde `HEAD` (contenido preservado); el cambio local de `Navbar.css`
+      se conservó en el commit baseline `35a627d`.
+- [x] **F0-3** Resolver lockfiles según D2 (conservar uno solo, borrar/ignorar el otro).
+      **Evidencia:** se eliminaron `backend/package-lock.json` y
+      `frontend/package-lock.json`; se conservó `frontend/pnpm-lock.yaml` hasta crear el
+      workspace raíz en Fase 1.
+- [x] **F0-4** Crear `develop` desde `main` y una rama feature para la primera fase;
+      no tocar `main` directamente.
+      **Evidencia:** ramas `develop` y `chore/phase-0-baseline` creadas y subidas a
+      `origin`.
+- [x] **F0-5** Ejecutar baseline: instalar dependencias, `lint`, `build`, `start` y
+      health check; registrar fallos actuales sin arreglarlos todavía.
+      **Evidencia:** `pnpm lint` en frontend falla con 17 errores (imports sin usar,
+      hooks/react-compiler); `pnpm build` pasa; backend arranca en puerto 5055 y
+      `GET /api/health` responde 200 (con `X-Powered-By` y CORS abierto, a corregir).
+- [x] **F0-6** Revisar si se conserva la base de datos local `backend/database.sqlite`
+      o se reconstruye con seed según D3.
+      **Evidencia:** la DB local está vacía (0 estudiantes, 0 notas) y está ignorada
+      por git; se reconstruirá con el seed canónico en Fase 2.
+- [x] **F0-7** Crear/actualizar `README` inicial del nuevo enfoque y decidir si se crea
+      remoto GitHub ahora o en Fase 8.
+      **Evidencia:** repo público creado en
+      `https://github.com/14BryanEspinoza/note-management-system`, remoto `origin`,
+      descripción, topics y protección básica de `main` configurados; README completo
+      queda para Fase 8.
+
+**Salida:** working tree reconciliado, decisiones registradas, baseline ejecutado y
+repo remoto inicializado.
+
+### Fase 1 — Tooling, arquitectura y calidad base
+
+**Objetivo:** tener comandos y estándares uniformes antes de tocar funcionalidad.
+
+- [ ] **F1-1** Crear `package.json` raíz con workspaces según D2 y scripts:
+      `dev`, `dev:frontend`, `dev:backend`, `build`, `start`, `seed`, `test`,
+      `test:coverage`, `lint`, `format`, `format:check`, `typecheck` (si D1),
+      `smoke` y `check`.
+- [ ] **F1-2** Fijar Node LTS compatible con Vite 8 (`.nvmrc`, `engines` y README).
+- [ ] **F1-3** Configurar ESLint flat config (frontend con hooks/react-refresh y
+      `jsx-a11y`; backend con reglas Node), Prettier, `.editorconfig` y `.prettierignore`.
+- [ ] **F1-4** Configurar TypeScript según D1 (tsconfig frontend/backend, scripts de
+      typecheck y build).
+- [ ] **F1-5** Configurar Vite: proxy `/api` al backend en desarrollo,
+      `VITE_API_URL`, build con sourcemaps, assets y variables de entorno.
+- [ ] **F1-6** Crear `.env.example` de frontend y backend sin secretos; documentar
+      variables reales (PORT, `DATABASE_PATH`, `NODE_ENV`, CORS, sesión/admin).
+- [ ] **F1-7** Agregar configuración base de Vitest y workflow inicial de GitHub Actions
+      con lint, format:check, typecheck y build.
+- [ ] **F1-8** Corregir errores base de lint/imports/hooks y el bug de etiquetas del
+      gráfico de reportes.
+
+**Salida:** `lint`, `format:check`, `typecheck` (si aplica) y `build` pasan sin errores;
+scripts raíz documentados.
+
+### Fase 2 — Backend: arquitectura, modelo de datos y validación base
+
+**Objetivo:** backend determinista, seguro y con el modelo canónico consolidado.
+
+- [ ] **F2-1** Separar `app.js` (Express configurable/testeable) y `server.js`
+      (bootstrap/`listen`), esperar `initDatabase()` y fallar rápido si la DB no inicia.
+- [ ] **F2-2** Configurar entorno validado: `DATABASE_PATH` absoluto, `NODE_ENV`,
+      `PORT`, `CORS_ORIGIN`, `SESSION_HOURS`, credenciales de seed admin; eliminar
+      ruta hardcodeada y el `DROP TABLE Estudiantes_backup` de `initDatabase`.
+- [ ] **F2-3** Activar `PRAGMA foreign_keys = ON`, revisar constraints/índices y definir
+      estrategia de sync/migración no destructiva.
+- [ ] **F2-4** Implementar modelo canónico: `Estudiante` con `anio` (1–5), `trimestre`
+      (1–3), `numeroIdentificacion` único, `correo` opcional validado; `Nota` con FK y
+      rangos; modelos nuevos `Usuario`, `Sesion`, `Contacto`.
+- [ ] **F2-5** Escribir migración/rebuild para el `grado` existente (parseo o valor por
+      defecto) o documentar que la DB se reconstruye desde seed si no hay datos que
+      preservar.
+- [ ] **F2-6** Validación de entrada con Zod o equivalente: schemas para auth,
+      estudiantes, notas, contactos y params `:id`; whitelisting de campos en create/update;
+      validaciones de rango, email, longitudes y duplicados.
+- [ ] **F2-7** Middleware central de errores y 404 JSON para `/api`: sin stack/SQL en
+      producción, códigos HTTP correctos, mensajes en español; `express.json({ limit })`;
+      desactivar `x-powered-by`.
+- [ ] **F2-8** Health check con verificación de DB, logging básico de requests y cierre
+      ordenado `SIGINT`/`SIGTERM` con `sequelize.close()`.
+
+**Salida:** API base con modelo canónico, validación, errores seguros y arranque
+determinista; `GET /api/health` verifica la DB.
+
+### Fase 3 — Backend: seguridad, auth, contactos y reportes
+
+**Objetivo:** portar las funcionalidades de `proyecto-web` y cerrar brechas críticas.
+
+- [ ] **F3-1** Portar auth: `Usuario` con scrypt + `timingSafeEqual`, `Sesion` con token
+      aleatorio y expiración de 8 h (`SESSION_HOURS`), `authMiddleware`,
+      `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/sesion`.
+- [ ] **F3-2** Endurecer auth: rate limiting en login, limpieza periódica de sesiones
+      expiradas, credenciales admin solo desde entorno/seed, sin `admin123` en
+      producción, mensajes de error que no filtren detalles.
+- [ ] **F3-3** Portar contactos: `POST /api/contactos` público con validación;
+      `GET`/`DELETE` protegidos por auth; el modelo incluye cuerpo del mensaje.
+- [ ] **F3-4** Proteger rutas de estudiantes, notas, reportes y administración de
+      contactos con `authMiddleware`; mantener `/api/health` y login públicos.
+- [ ] **F3-5** Portar reportes: general, estadísticas y detalle por estudiante con
+      contrato JSON estable para el frontend (incluyendo `anio`/`trimestre`).
+- [ ] **F3-6** Portar y endurecer seed: determinista, idempotente, `--force` explícito,
+      datos de ejemplo realistas y admin desde entorno; documentar `mostrar-datos` si
+      se conserva.
+- [ ] **F3-7** Seguridad HTTP: `helmet`/headers, CORS allowlist, límites de body y
+      rate limit; revisar que no se sirvan archivos internos desde Express.
+
+**Salida:** login/sesión, contactos, reportes y CRUD protegidos; seed reproducible; sin
+exposición de DB, `.env`, hashes ni sesiones.
+
+### Fase 4 — Frontend: arquitectura, auth y módulos académicos
+
+**Objetivo:** pasar de la app base a una SPA completa y consistente contra la API segura.
+
+- [ ] **F4-1** Refactorizar `App.jsx`: layout, rutas, ruta 404, error boundary y lazy
+      loading por página.
+- [ ] **F4-2** Crear cliente HTTP (axios) con `VITE_API_URL`, timeout, interceptor de
+      token Bearer, normalización de errores y logout automático en 401.
+- [ ] **F4-3** Implementar `AuthContext`/`useAuth`, `ProtectedRoute` y página de login;
+      manejo de sesión expirada, logout y redirección segura sin `?redir=` abierto.
+- [ ] **F4-4** Portar/reexplicar páginas: Landing institucional, Dashboard, Estudiantes,
+      Notas, Reportes y Contactos; agregar formulario público de contacto desde la
+      landing o página dedicada.
+- [ ] **F4-5** Estudiantes: tabla con búsqueda/filtro, formulario crear/editar con
+      labels, validación por campo, estado de envío y confirmación de borrado; no
+      enviar `id`/timestamps al `PUT`; mostrar errores de duplicado.
+- [ ] **F4-6** Notas: CRUD con filtro por estudiante/materia, validación 0–100 y estados
+      de carga/error/vacío.
+- [ ] **F4-7** Reportes: arreglar labels del gráfico, tabla de desempeño, indicadores,
+      exportación CSV con protección contra fórmulas, impresión/PDF con estilos print.
+- [ ] **F4-8** Contactos: listado autenticado con cuerpo del mensaje, eliminación con
+      confirmación y estados de carga/error/vacío.
+- [ ] **F4-9** Manejo consistente de estados: loading, empty, error, success y bloqueo
+      de doble envío en todos los formularios.
+
+**Salida:** flujos completos login → CRUD → reportes → contacto funcionando de punta a
+punta; sin errores de consola ni imports sin usar.
+
+### Fase 5 — Frontend: design system, accesibilidad y pulido portfolio
+
+**Objetivo:** interfaz profesional, accesible y lista para capturas de portafolio.
+
+- [ ] **F5-1** Portar tokens de diseño de `proyecto-web` a CSS del frontend: colores,
+      tipografía, espaciado, radios, sombras, botones, formularios, tablas y tarjetas.
+- [ ] **F5-2** Implementar tema claro/oscuro persistente con preferencia del sistema,
+      `data-theme` antes del paint (sin flash), `aria-pressed` y persistencia.
+- [ ] **F5-3** Responsive real 320–1440 px: navbar con menú móvil accesible
+      (`aria-expanded`, Escape, retorno de foco), grillas y tablas con overflow.
+- [ ] **F5-4** Accesibilidad: skip link, `aria-current` en navegación, labels/ids,
+      `aria-invalid`/`aria-describedby`, `role="alert"`/`aria-live`, captions y
+      `scope="col"` en tablas, foco visible, contraste AA, `prefers-reduced-motion` y
+      diálogos con foco gestionado.
+- [ ] **F5-5** Corregir metadata: `lang="es"`, `<title>` por ruta, descripción,
+      favicon/logo optimizado, Open Graph/Twitter, `robots.txt` y `sitemap`.
+- [ ] **F5-6** Auto-hospedar fuentes/iconos o usar alternativas locales; optimizar
+      `logo.png` y las imágenes de la landing con WebP/AVIF, dimensiones, lazy loading y
+      `decoding="async"`.
+- [ ] **F5-7** Pulir landing y dashboard para portafolio: jerarquía visual clara,
+      secciones institucionales, CTAs, estados vacíos atractivos y capturas listas.
+- [ ] **F5-8** Revisar impresión/PDF y exportación CSV en ambos temas y en móvil.
+
+**Salida:** UI consistente, accesible, responsive, con tema claro/oscuro y sin recursos
+externos críticos.
+
+### Fase 6 — Tests, cobertura y smoke E2E
+
+**Objetivo:** demostrar funcionamiento y evitar regresiones antes de publicar.
+
+- [ ] **F6-1** Backend: Vitest + Supertest contra SQLite temporal vía `DATABASE_PATH`;
+      cubrir login/logout/sesión expirada/token inválido/rate limit, CRUD estudiantes y
+      notas, validación, duplicados, cascada, contactos públicos/protegidos, reportes y
+      respuestas 401/404/validación.
+- [ ] **F6-2** Frontend: Vitest + React Testing Library + mocks de API; cubrir auth
+      context, interceptor 401, ProtectedRoute, validaciones de formularios, tablas,
+      utilidades de reportes/CSV/etiquetas y tema.
+- [ ] **F6-3** E2E smoke con Playwright/Chromium: login → crear estudiante → crear nota →
+      reportes → CSV → contacto → logout; menú móvil, teclado y captura de errores de
+      consola.
+- [ ] **F6-4** Definir y exigir umbrales de cobertura (referencia 85–90 % líneas/ramas/
+      funciones según alcance real) y publicar reporte/artefacto en CI.
+- [ ] **F6-5** Añadir `axe-core` en los estados clave (login, listados, formularios,
+      errores, modales, tema oscuro) como parte del smoke o de Fase 7.
+
+**Salida:** suite reproducible local y en CI, cobertura reportada y smoke E2E verde.
+
+### Fase 7 — Accesibilidad, rendimiento y SEO (auditoría real)
+
+**Objetivo:** auditar con herramientas y cumplir presupuestos medibles.
+
+- [ ] **F7-1** Ejecutar `axe-core` en páginas/estados clave y corregir hallazgos de
+      teclado, nombres accesibles, contraste, landmarks y foco.
+- [ ] **F7-2** Configurar Lighthouse CI con presupuestos para landing, login, dashboard,
+      estudiantes, notas y reportes (accesibilidad, SEO, best practices, CLS, peso).
+- [ ] **F7-3** Analizar bundle, aplicar code splitting/lazy de rutas y dependencias,
+      optimizar fuentes/imágenes y cache; verificar que no queden requests a Google
+      Fonts/cdnjs.
+- [ ] **F7-4** Probar responsive y overflow en 320/375/768/1024/1440 px en ambos temas
+      y revisar impresión.
+- [ ] **F7-5** Documentar resultados y excepciones justificadas si alguna auditoría no
+      queda 100 % verde.
+
+**Salida:** auditorías verdes o excepciones documentadas, presupuestos cumplidos y
+evidencia adjunta.
+
+### Fase 8 — Documentación, Docker, CI/CD, deploy y portafolio
+
+**Objetivo:** proyecto reproducible desde cero y publicado para portafolio.
+
+- [ ] **F8-1** README completo en español: descripción, demo pública + credenciales
+      demo seguras, features, stack real, capturas, arquitectura, requisitos, instalación,
+      scripts, variables de entorno, API, modelo de datos, auth/seguridad, tests,
+      accesibilidad, deploy y licencia/créditos.
+- [ ] **F8-2** Crear `docs/`: arquitectura, API (opcional OpenAPI), ADRs (modelo
+      `anio`/`trimestre`, auth, deploy), capturas y guía de contribución/seguridad.
+- [ ] **F8-3** Dockerizar: `Dockerfile` multi-stage y `docker-compose.yml` con volumen
+      persistente SQLite, variables de entorno, healthcheck, usuario no root y seed/init
+      seguro; `.dockerignore`.
+- [ ] **F8-4** GitHub Actions completo: install, lint, format:check, typecheck, tests +
+      cobertura, build, smoke y artefactos; opcional Lighthouse CI.
+- [ ] **F8-5** Crear repo GitHub (si no existe), subir `main`/`develop`, configurar
+      descripción, topics, homepage y branch protection de `main` con checks requeridos.
+- [ ] **F8-6** Deploy según D6: frontend en Vercel con `VITE_API_URL`; backend con
+      volumen persistente y variables de entorno; seed de demo; verificar health, login,
+      CRUD, contacto, persistencia tras reinicio, headers/CORS y bloqueo de archivos
+      internos.
+- [ ] **F8-7** Ejecutar smoke contra la URL publicada y guardar evidencia/capturas.
+- [ ] **F8-8** Integrar el proyecto en el portafolio: link al repo y demo, caso de
+      estudio breve, capturas y stack; si el repo de portafolio está disponible, agregar
+      la ficha o actualizar el proyecto existente.
+- [ ] **F8-9** Actualizar README/entregables del donante solo si D7 lo requiere; no
+      dejar referencias confusas al proyecto viejo.
+
+**Salida:** CI en verde, deploy verificado de punta a punta, documentación al día y
+proyecto listo para mostrar.
+
+### Fase 9 — Cierre, release y evidencia
+
+**Objetivo:** cerrar con trazabilidad y dejar `main`/`develop` sincronizados.
+
+- [ ] **F9-1** Verificación integral final: format:check, lint, typecheck, tests +
+      cobertura, build, smoke E2E, Lighthouse y smoke contra producción.
+- [ ] **F9-2** Limpiar ramas temporales y archivos de depuración.
+- [ ] **F9-3** PR final `develop → main` con resumen de cambios y evidencia.
+- [ ] **F9-4** Tag firmado (por confirmar `v2.0.0`, dado que el base ya tiene commit
+      v1.0.0) y GitHub Release opcional con notas/capturas.
+- [ ] **F9-5** Actualizar este archivo con resultados reales, riesgos residuales y
+      próximos pasos; sincronizar espejo en Engram.
+- [ ] **F9-6** Reporte final al usuario con estado de cada fase y links de demo/repo.
+
+**Salida:** main/develop sincronizados, tag/release publicado y proyecto listo para
+presentar.
+
+### Fase 10 — Opcional (solo con selección explícita posterior)
+
+- Roles/permisos y multi-usuario real; auditoría de cambios; paginación/filtros
+  server-side avanzados; importación CSV; respaldo/restauración de SQLite; PWA/offline;
+  i18n; pruebas de carga; integración con dashboard de portafolio. No se implementa nada
+  sin aprobación explícita.
+
+## Riesgos y restricciones
+
+- **Migración de datos:** `grado` → `anio`/`trimestre` es lossy y SQLite requiere
+  rebuild de tabla; definir si se preservan datos locales o se recrea con seed.
+- **Auth retrofit:** agregar autenticación cambia todas las llamadas del frontend;
+  requiere interceptor, CORS/proxy y manejo de sesión expirada desde Fase 3–4.
+- **Deploy SQLite:** requiere volumen persistente; no sirve un serverless efímero sin
+  base externa. Verificar persistencia tras reinicio.
+- **Seguridad del donante:** no copiar `express.static` de la raíz, `?redir=`, escapes
+  inseguros, `admin123` ni `sync({force:true})` sin endurecer.
+- **Entorno:** Vite 8/Node 20.19+; resolver lockfile dual y warnings de React Compiler/
+  hooks antes de CI.
+- **Árbol sucio:** preservar docs borrados, `Navbar.css`, `pnpm-lock.yaml` y datos
+  locales antes de reescribir.
+- **Entregables académicos:** si cambia stack/URL, los informes de `proyecto-web` pueden
+  quedar desactualizados; decidir archivo vs actualización (D7).
+- **Alcance:** proyecto grande (full-stack + tests + CI + deploy + documentación);
+  ejecutar por fases, con ramas/PRs pequeños si crece demasiado (`chained-pr` si aplica).
+
+**Previsión de esfuerzo:** 9 fases de implementación (0–9) + opcional; estimado amplio
+de ~1 800–3 000 líneas añadidas/modificadas, sujeto a D1–D8 (especialmente TypeScript,
+Tailwind y alcance de deploy).
