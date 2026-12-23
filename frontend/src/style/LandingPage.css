@@ -16,6 +16,13 @@
   margin-bottom: 2rem;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
 .btn-principal {
   transition: transform 0.3s;
   text-decoration: none;
@@ -28,6 +35,27 @@
 }
 
 .btn-principal:hover {
+  transform: scale(1.05);
+}
+
+.btn-secundario {
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.3s;
+  display: inline-block;
+  font-weight: bold;
+  padding: 0.8rem 2.5rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--white);
+  color: var(--white);
+  background-color: transparent;
+  text-decoration: none;
+}
+
+.btn-secundario:hover {
+  background-color: var(--white);
+  color: var(--primary);
   transform: scale(1.05);
 }
 
@@ -126,6 +154,29 @@
   font-size: 1.3rem;
   margin-bottom: 1rem;
   color: var(--primary);
+}
+
+/* Contacto CTA */
+.contacto-cta {
+  padding: 4rem 0;
+  text-align: center;
+  background-color: var(--white);
+}
+
+.contacto-cta h2 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: var(--primary);
+}
+
+.contacto-cta p {
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.contacto-cta .btn-principal {
+  color: var(--white);
+  background-color: var(--primary);
 }
 
 /* Footer */

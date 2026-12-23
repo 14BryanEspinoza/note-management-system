@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { reportesService } from "../services/api";
+import { getApiErrorMessage, reportesService } from "../services/api";
 import type { Estadisticas } from "../types";
 import "../style/PageContent.css";
 
@@ -44,6 +44,7 @@ const styles: Record<string, CSSProperties> = {
 function Dashboard() {
   const [stats, setStats] = useState<Estadisticas | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -51,10 +52,15 @@ function Dashboard() {
     reportesService
       .getEstadisticas()
       .then(({ data }) => {
-        if (active) setStats(data);
+        if (!active) return;
+        setStats(data);
+        setError(null);
       })
       .catch((err: unknown) => {
-        console.error("Error al cargar estadísticas:", err);
+        if (!active) return;
+        setError(
+          getApiErrorMessage(err, "No se pudieron cargar las estadísticas."),
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -65,28 +71,59 @@ function Dashboard() {
     };
   }, []);
 
+  const loadEstadisticas = useCallback(async (showLoading: boolean) => {
+    if (showLoading) setLoading(true);
+    setError(null);
+    try {
+      const { data } = await reportesService.getEstadisticas();
+      setStats(data);
+    } catch (err: unknown) {
+      setError(
+        getApiErrorMessage(err, "No se pudieron cargar las estadísticas."),
+      );
+    } finally {
+      if (showLoading) setLoading(false);
+    }
+  }, []);
+
   return (
     <div className="page-content">
       <h1>Panel de Control</h1>
 
+      {error && (
+        <div className="alert-error" role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => void loadEstadisticas(true)}
+            disabled={loading}
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
+
       {loading ? (
-        <p>Cargando estadísticas...</p>
-      ) : (
+        <p className="state-loading" role="status" aria-live="polite">
+          Cargando estadísticas...
+        </p>
+      ) : stats ? (
         <div style={styles.statsGrid}>
           <div style={styles.statCard}>
             <h3>Total Estudiantes</h3>
-            <p style={styles.statValue}>{stats?.totalEstudiantes || 0}</p>
+            <p style={styles.statValue}>{stats.totalEstudiantes}</p>
           </div>
           <div style={styles.statCard}>
             <h3>Total Notas</h3>
-            <p style={styles.statValue}>{stats?.totalNotas || 0}</p>
+            <p style={styles.statValue}>{stats.totalNotas}</p>
           </div>
           <div style={styles.statCard}>
             <h3>Promedio General</h3>
-            <p style={styles.statValue}>{stats?.promedioGeneral || 0}</p>
+            <p style={styles.statValue}>{stats.promedioGeneral}</p>
           </div>
         </div>
-      )}
+      ) : null}
 
       <h2 style={{ color: "var(--primary)", marginBottom: "1.5rem" }}>
         Acceso Rápido
@@ -103,6 +140,10 @@ function Dashboard() {
         <Link to="/reportes" style={styles.actionCard}>
           <h3>Reportes</h3>
           <p>Ver estadísticas y desempeño académico</p>
+        </Link>
+        <Link to="/contactos" style={styles.actionCard}>
+          <h3>Mensajes de Contacto</h3>
+          <p>Revisar y eliminar mensajes recibidos</p>
         </Link>
       </div>
     </div>

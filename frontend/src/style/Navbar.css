@@ -1,12 +1,17 @@
 .navbar-main {
   position: sticky;
   top: 0;
+  z-index: 10;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0.5rem 2rem;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
   background-color: #2563eb;
+}
+
+.nav-brand a {
+  display: inline-block;
 }
 
 .nav-brand img {
@@ -17,7 +22,8 @@
 .nav-menu {
   list-style: none;
   display: flex;
-  gap: 2rem;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .nav-menu a {
@@ -27,9 +33,48 @@
   color: #ffffff;
 }
 
-.nav-menu a:hover {
+.nav-menu a:hover,
+.nav-menu a.active {
   text-decoration: underline;
   opacity: 0.5;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-user,
+.nav-status {
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.nav-login,
+.nav-logout {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ffffff;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.nav-login:hover,
+.nav-logout:hover:not(:disabled) {
+  background-color: #ffffff;
+  color: #2563eb;
+}
+
+.nav-logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 @media (max-width: 768px) {
@@ -48,5 +93,11 @@
   .nav-menu a {
     display: block;
     padding: 0.25rem 0;
+  }
+
+  .nav-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 0.5rem;
   }
 }

@@ -273,26 +273,49 @@ exposición de DB, `.env`, hashes ni sesiones.
 
 **Objetivo:** pasar de la app base a una SPA completa y consistente contra la API segura.
 
-- [ ] **F4-1** Refactorizar `App.jsx`: layout, rutas, ruta 404, error boundary y lazy
+- [x] **F4-1** Refactorizar `App.jsx`: layout, rutas, ruta 404, error boundary y lazy
       loading por página.
-- [ ] **F4-2** Crear cliente HTTP (axios) con `VITE_API_URL`, timeout, interceptor de
+      **Evidencia:** `App.tsx` con `React.lazy`/Suspense, rutas públicas y protegidas,
+      `ErrorBoundary.tsx` y `NotFound.tsx`.
+- [x] **F4-2** Crear cliente HTTP (axios) con `VITE_API_URL`, timeout, interceptor de
       token Bearer, normalización de errores y logout automático en 401.
-- [ ] **F4-3** Implementar `AuthContext`/`useAuth`, `ProtectedRoute` y página de login;
+      **Evidencia:** `services/api.ts` con timeout, fallback `/api`, `ApiError`
+      normalizado, Bearer desde `authStorage` y evento de expiración en 401.
+- [x] **F4-3** Implementar `AuthContext`/`useAuth`, `ProtectedRoute` y página de login;
       manejo de sesión expirada, logout y redirección segura sin `?redir=` abierto.
-- [ ] **F4-4** Portar/reexplicar páginas: Landing institucional, Dashboard, Estudiantes,
+      **Evidencia:** `AuthProvider.tsx` revalida sesión con `/api/auth/sesion`, timer de
+      expiración y logout; `ProtectedRoute.tsx`; `Login.tsx` con labels/validación y
+      pista demo solo en `import.meta.env.DEV`.
+- [x] **F4-4** Portar/reexplicar páginas: Landing institucional, Dashboard, Estudiantes,
       Notas, Reportes y Contactos; agregar formulario público de contacto desde la
       landing o página dedicada.
-- [ ] **F4-5** Estudiantes: tabla con búsqueda/filtro, formulario crear/editar con
+      **Evidencia:** páginas actualizadas + `Contacto.tsx` pública y `Contactos.tsx`
+      administrativa; CTAs en landing y navbar.
+- [x] **F4-5** Estudiantes: tabla con búsqueda/filtro, formulario crear/editar con
       labels, validación por campo, estado de envío y confirmación de borrado; no
       enviar `id`/timestamps al `PUT`; mostrar errores de duplicado.
-- [ ] **F4-6** Notas: CRUD con filtro por estudiante/materia, validación 0–100 y estados
+      **Evidencia:** `Estudiantes.tsx`, `EstudiantesForm.tsx` y `EstudiantesTable.tsx`
+      con búsqueda, validación `anio`/`trimestre`, payload limpio y estados.
+- [x] **F4-6** Notas: CRUD con filtro por estudiante/materia, validación 0–100 y estados
       de carga/error/vacío.
-- [ ] **F4-7** Reportes: arreglar labels del gráfico, tabla de desempeño, indicadores,
+      **Evidencia:** `Notas.tsx`, `NotasForm.tsx`, `NotasTable.tsx` con filtros,
+      selects de estudiante/materia y validación 0–100.
+- [x] **F4-7** Reportes: arreglar labels del gráfico, tabla de desempeño, indicadores,
       exportación CSV con protección contra fórmulas, impresión/PDF con estilos print.
-- [ ] **F4-8** Contactos: listado autenticado con cuerpo del mensaje, eliminación con
+      **Evidencia:** `Reportes.tsx`, `ReportesChart.tsx`, `utils/reportesCsv.ts` con
+      BOM, quoting y prefijo seguro para celdas `= + - @`; estilos print básicos.
+- [x] **F4-8** Contactos: listado autenticado con cuerpo del mensaje, eliminación con
       confirmación y estados de carga/error/vacío.
-- [ ] **F4-9** Manejo consistente de estados: loading, empty, error, success y bloqueo
+      **Evidencia:** `Contactos.tsx` muestra `mensaje`, confirma borrado y refresca la
+      lista.
+- [x] **F4-9** Manejo consistente de estados: loading, empty, error, success y bloqueo
       de doble envío en todos los formularios.
+      **Evidencia:** alertas con `role="alert"`/`aria-live` y botones deshabilitados
+      durante peticiones; hooks/effects sin warnings de lint.
+- [x] **Verificación Fase 4:** `pnpm install --frozen-lockfile`, `lint`,
+      `format:check`, `typecheck`, `build` pasan; smoke con backend temporal + Vite
+      dev/preview por proxy verificó login, CRUD, contactos, reportes y CSV. Interacción
+      visual en navegador real queda para Playwright/axe en Fase 6–7.
 
 **Salida:** flujos completos login → CRUD → reportes → contacto funcionando de punta a
 punta; sin errores de consola ni imports sin usar.

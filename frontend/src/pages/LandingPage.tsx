@@ -9,9 +9,14 @@ function LandingPage() {
         <div className="hero-content">
           <h2>Bienvenido a UNM - Ricardo Morales Avilés</h2>
           <p>Formando profesionales con excelencia académica</p>
-          <Link to="/dashboard" className="btn-principal">
-            Ingresar al Sistema
-          </Link>
+          <div className="hero-actions">
+            <Link to="/login" className="btn-principal">
+              Iniciar sesión
+            </Link>
+            <Link to="/contacto" className="btn-secundario">
+              Contáctanos
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -82,6 +87,20 @@ function LandingPage() {
               <p>Análisis detallados del desempeño académico estudiantil</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Contacto CTA */}
+      <section className="contacto-cta">
+        <div className="container">
+          <h2>¿Tienes preguntas o sugerencias?</h2>
+          <p>
+            Escríbenos a través de nuestro formulario de contacto y te
+            responderemos a la brevedad.
+          </p>
+          <Link to="/contacto" className="btn-principal">
+            Enviar mensaje
+          </Link>
         </div>
       </section>
 
