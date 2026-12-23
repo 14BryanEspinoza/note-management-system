@@ -1,3 +1,9 @@
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 2rem;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -47,7 +53,51 @@
   color: white;
 }
 
-.btn-edit:hover,
-.btn-delete:hover {
+.btn-edit:hover:not(:disabled),
+.btn-delete:hover:not(:disabled) {
   opacity: 0.8;
+}
+
+.btn-edit:disabled,
+.btn-delete:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.contacto-list {
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.contacto-card {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.contacto-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.contacto-card-header h2 {
+  font-size: 1.2rem;
+  color: var(--primary);
+}
+
+.contacto-meta {
+  margin-bottom: 0.75rem;
+  color: #444444;
+}
+
+.contacto-mensaje {
+  white-space: pre-wrap;
+  margin-bottom: 1rem;
+  line-height: 1.5;
 }

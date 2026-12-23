@@ -78,3 +78,81 @@
   border-radius: 4px;
   font-size: 0.9rem;
 }
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.tabla-desempenio .table-wrapper {
+  margin-bottom: 0;
+}
+
+@media print {
+  .navbar-main,
+  .no-print,
+  .report-actions {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff;
+  }
+
+  .page-content {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .estadisticas-container {
+    margin-bottom: 1.5rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .stat-card,
+  .stat-card.alert {
+    color: #000000;
+    background: #ffffff;
+    border: 1px solid #cccccc;
+    box-shadow: none;
+    padding: 1rem;
+    break-inside: avoid;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+  }
+
+  .chart-container,
+  .tabla-desempenio {
+    background-color: #ffffff;
+    box-shadow: none;
+    border: 1px solid #cccccc;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    break-inside: avoid;
+  }
+
+  .table {
+    box-shadow: none;
+    border: 1px solid #cccccc;
+  }
+
+  .table thead {
+    background-color: #eeeeee;
+    color: #000000;
+  }
+
+  .status-bajo,
+  .status-bien {
+    color: #000000;
+    background-color: #eeeeee;
+    border: 1px solid #cccccc;
+  }
+}
