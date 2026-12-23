@@ -1,10 +1,12 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { ANIOS, TRIMESTRES } from "../constants";
 import type { Estudiante, EstudiantePayload } from "../types";
 import "../style/Form.css";
 
 interface EstudiantesFormProps {
-  onSubmit: (data: EstudiantePayload) => void | Promise<void>;
+  onSubmit: (data: EstudiantePayload) => Promise<void>;
   estudianteEditar?: Estudiante | null;
+  onCancel?: () => void;
 }
 
 interface FormState {
@@ -16,7 +18,11 @@ interface FormState {
   correo: string;
 }
 
-const emptyForm: FormState = {
+type FormErrors = Partial<Record<keyof FormState, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const EMPTY_FORM: FormState = {
   nombre: "",
   apellido: "",
   numeroIdentificacion: "",
@@ -35,107 +41,281 @@ const toFormData = (estudiante?: Estudiante | null): FormState =>
         trimestre: String(estudiante.trimestre),
         correo: estudiante.correo ?? "",
       }
-    : { ...emptyForm };
+    : { ...EMPTY_FORM };
 
-function EstudiantesForm({ onSubmit, estudianteEditar }: EstudiantesFormProps) {
+const validateForm = (data: FormState): FormErrors => {
+  const errors: FormErrors = {};
+  const nombre = data.nombre.trim();
+  const apellido = data.apellido.trim();
+  const numeroIdentificacion = data.numeroIdentificacion.trim();
+  const correo = data.correo.trim();
+  const anio = Number(data.anio);
+  const trimestre = Number(data.trimestre);
+
+  if (!nombre) {
+    errors.nombre = "El nombre es obligatorio.";
+  } else if (nombre.length > 100) {
+    errors.nombre = "El nombre no puede superar 100 caracteres.";
+  }
+
+  if (!apellido) {
+    errors.apellido = "El apellido es obligatorio.";
+  } else if (apellido.length > 100) {
+    errors.apellido = "El apellido no puede superar 100 caracteres.";
+  }
+
+  if (!numeroIdentificacion) {
+    errors.numeroIdentificacion = "El número de identificación es obligatorio.";
+  } else if (numeroIdentificacion.length > 20) {
+    errors.numeroIdentificacion =
+      "El número de identificación no puede superar 20 caracteres.";
+  }
+
+  if (!Number.isInteger(anio) || anio < 1 || anio > 5) {
+    errors.anio = "El año debe ser un número entero entre 1 y 5.";
+  }
+
+  if (!Number.isInteger(trimestre) || trimestre < 1 || trimestre > 3) {
+    errors.trimestre = "El trimestre debe ser un número entero entre 1 y 3.";
+  }
+
+  if (correo && !EMAIL_PATTERN.test(correo)) {
+    errors.correo = "Ingrese un correo electrónico válido.";
+  } else if (correo.length > 100) {
+    errors.correo = "El correo no puede superar 100 caracteres.";
+  }
+
+  return errors;
+};
+
+function EstudiantesForm({
+  onSubmit,
+  estudianteEditar,
+  onCancel,
+}: EstudiantesFormProps) {
   const [formData, setFormData] = useState<FormState>(() =>
     toFormData(estudianteEditar),
   );
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
-    const { name, value } = e.target;
-    setFormData((previous) => ({ ...previous, [name]: value }));
+    const { name, value } = event.target;
+    const field = name as keyof FormState;
+    setFormData((previous) => ({ ...previous, [field]: value }));
+    setErrors((previous) => {
+      if (!previous[field]) return previous;
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    void onSubmit({
-      nombre: formData.nombre,
-      apellido: formData.apellido,
-      numeroIdentificacion: formData.numeroIdentificacion,
-      anio: Number(formData.anio),
-      trimestre: Number(formData.trimestre),
-      correo: formData.correo,
-    });
-    setFormData({ ...emptyForm });
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+
+    const validationErrors = validateForm(formData);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await onSubmit({
+        nombre: formData.nombre.trim(),
+        apellido: formData.apellido.trim(),
+        numeroIdentificacion: formData.numeroIdentificacion.trim(),
+        anio: Number(formData.anio),
+        trimestre: Number(formData.trimestre),
+        correo: formData.correo.trim(),
+      });
+    } catch {
+      // The parent page displays the API/duplicate error message.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <form className="form" onSubmit={handleSubmit}>
+    <form
+      className="form"
+      onSubmit={(event) => void handleSubmit(event)}
+      noValidate
+    >
       <h2>{estudianteEditar ? "Editar Estudiante" : "Nuevo Estudiante"}</h2>
 
-      <input
-        type="text"
-        name="nombre"
-        placeholder="Nombre"
-        aria-label="Nombre"
-        value={formData.nombre}
-        onChange={handleChange}
-        required
-      />
+      <div className="form-field">
+        <label htmlFor="estudiante-nombre">Nombre</label>
+        <input
+          id="estudiante-nombre"
+          type="text"
+          name="nombre"
+          value={formData.nombre}
+          onChange={handleChange}
+          aria-invalid={errors.nombre ? true : undefined}
+          aria-describedby={
+            errors.nombre ? "estudiante-nombre-error" : undefined
+          }
+          required
+        />
+        {errors.nombre && (
+          <p id="estudiante-nombre-error" className="field-error" role="alert">
+            {errors.nombre}
+          </p>
+        )}
+      </div>
 
-      <input
-        type="text"
-        name="apellido"
-        placeholder="Apellido"
-        aria-label="Apellido"
-        value={formData.apellido}
-        onChange={handleChange}
-        required
-      />
+      <div className="form-field">
+        <label htmlFor="estudiante-apellido">Apellido</label>
+        <input
+          id="estudiante-apellido"
+          type="text"
+          name="apellido"
+          value={formData.apellido}
+          onChange={handleChange}
+          aria-invalid={errors.apellido ? true : undefined}
+          aria-describedby={
+            errors.apellido ? "estudiante-apellido-error" : undefined
+          }
+          required
+        />
+        {errors.apellido && (
+          <p
+            id="estudiante-apellido-error"
+            className="field-error"
+            role="alert"
+          >
+            {errors.apellido}
+          </p>
+        )}
+      </div>
 
-      <input
-        type="text"
-        name="numeroIdentificacion"
-        placeholder="Número de Identificación"
-        aria-label="Número de identificación"
-        value={formData.numeroIdentificacion}
-        onChange={handleChange}
-        required
-      />
+      <div className="form-field">
+        <label htmlFor="estudiante-identificacion">
+          Número de identificación
+        </label>
+        <input
+          id="estudiante-identificacion"
+          type="text"
+          name="numeroIdentificacion"
+          value={formData.numeroIdentificacion}
+          onChange={handleChange}
+          aria-invalid={errors.numeroIdentificacion ? true : undefined}
+          aria-describedby={
+            errors.numeroIdentificacion
+              ? "estudiante-identificacion-error"
+              : undefined
+          }
+          required
+        />
+        {errors.numeroIdentificacion && (
+          <p
+            id="estudiante-identificacion-error"
+            className="field-error"
+            role="alert"
+          >
+            {errors.numeroIdentificacion}
+          </p>
+        )}
+      </div>
 
-      <select
-        name="anio"
-        aria-label="Año"
-        value={formData.anio}
-        onChange={handleChange}
-        required
-      >
-        {[1, 2, 3, 4, 5].map((value) => (
-          <option key={value} value={value}>
-            {value}
-          </option>
-        ))}
-      </select>
+      <div className="form-row">
+        <div className="form-field">
+          <label htmlFor="estudiante-anio">Año</label>
+          <select
+            id="estudiante-anio"
+            name="anio"
+            value={formData.anio}
+            onChange={handleChange}
+            aria-invalid={errors.anio ? true : undefined}
+            aria-describedby={errors.anio ? "estudiante-anio-error" : undefined}
+            required
+          >
+            {ANIOS.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+          {errors.anio && (
+            <p id="estudiante-anio-error" className="field-error" role="alert">
+              {errors.anio}
+            </p>
+          )}
+        </div>
 
-      <select
-        name="trimestre"
-        aria-label="Trimestre"
-        value={formData.trimestre}
-        onChange={handleChange}
-        required
-      >
-        {[1, 2, 3].map((value) => (
-          <option key={value} value={value}>
-            {value}
-          </option>
-        ))}
-      </select>
+        <div className="form-field">
+          <label htmlFor="estudiante-trimestre">Trimestre</label>
+          <select
+            id="estudiante-trimestre"
+            name="trimestre"
+            value={formData.trimestre}
+            onChange={handleChange}
+            aria-invalid={errors.trimestre ? true : undefined}
+            aria-describedby={
+              errors.trimestre ? "estudiante-trimestre-error" : undefined
+            }
+            required
+          >
+            {TRIMESTRES.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+          {errors.trimestre && (
+            <p
+              id="estudiante-trimestre-error"
+              className="field-error"
+              role="alert"
+            >
+              {errors.trimestre}
+            </p>
+          )}
+        </div>
+      </div>
 
-      <input
-        type="email"
-        name="correo"
-        placeholder="Correo"
-        aria-label="Correo electrónico"
-        value={formData.correo}
-        onChange={handleChange}
-      />
+      <div className="form-field">
+        <label htmlFor="estudiante-correo">Correo electrónico (opcional)</label>
+        <input
+          id="estudiante-correo"
+          type="email"
+          name="correo"
+          value={formData.correo}
+          onChange={handleChange}
+          aria-invalid={errors.correo ? true : undefined}
+          aria-describedby={
+            errors.correo ? "estudiante-correo-error" : undefined
+          }
+        />
+        {errors.correo && (
+          <p id="estudiante-correo-error" className="field-error" role="alert">
+            {errors.correo}
+          </p>
+        )}
+      </div>
 
-      <button type="submit" className="btn-submit">
-        {estudianteEditar ? "Actualizar" : "Crear"}
-      </button>
+      <div className="form-actions">
+        <button type="submit" className="btn-submit" disabled={submitting}>
+          {submitting
+            ? "Guardando..."
+            : estudianteEditar
+              ? "Actualizar"
+              : "Crear"}
+        </button>
+        {estudianteEditar && onCancel && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onCancel}
+            disabled={submitting}
+          >
+            Cancelar edición
+          </button>
+        )}
+      </div>
     </form>
   );
 }
