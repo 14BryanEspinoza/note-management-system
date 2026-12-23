@@ -7,8 +7,11 @@ function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="page-content" role="status" aria-live="polite">
-        <p>Validando sesión...</p>
+      <div className="container route-fallback-container">
+        <div className="state route-fallback" role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" />
+          <p>Validando sesión...</p>
+        </div>
       </div>
     );
   }

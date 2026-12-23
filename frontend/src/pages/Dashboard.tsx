@@ -1,47 +1,22 @@
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Icon from "../components/Icon";
+import { useAuth } from "../context/AuthContext";
+import usePageMeta from "../hooks/usePageMeta";
 import { getApiErrorMessage, reportesService } from "../services/api";
 import type { Estadisticas } from "../types";
+import "../style/Dashboard.css";
 import "../style/PageContent.css";
 
-const styles: Record<string, CSSProperties> = {
-  statsGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-    gap: "1.5rem",
-    marginBottom: "3rem",
-  },
-  statCard: {
-    background: "linear-gradient(135deg, #009dd5, #34aba1)",
-    color: "white",
-    padding: "2rem",
-    borderRadius: "8px",
-    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-    textAlign: "center",
-  },
-  statValue: {
-    fontSize: "2rem",
-    fontWeight: "bold",
-  },
-  actionsGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-    gap: "1.5rem",
-  },
-  actionCard: {
-    backgroundColor: "white",
-    padding: "2rem",
-    borderRadius: "8px",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
-    textAlign: "center",
-    textDecoration: "none",
-    color: "#1a1a1a",
-    transition: "transform 0.3s",
-    display: "block",
-  },
-};
-
 function Dashboard() {
+  usePageMeta({
+    title: "Panel de control",
+    description:
+      "Resumen general de estudiantes, notas y promedio académico en el Sistema de Gestión Académica.",
+    noIndex: true,
+  });
+
+  const { usuario } = useAuth();
   const [stats, setStats] = useState<Estadisticas | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,64 +63,144 @@ function Dashboard() {
 
   return (
     <div className="page-content">
-      <h1>Panel de Control</h1>
+      <div className="page-header">
+        <div>
+          <span className="eyebrow">Panel</span>
+          <h1>Panel de Control</h1>
+          <p className="page-header__lead">
+            {usuario
+              ? `Hola, ${usuario.nombre}. Este es el resumen actual del sistema académico.`
+              : "Este es el resumen actual del sistema académico."}
+          </p>
+        </div>
+      </div>
 
       {error && (
-        <div className="alert-error" role="alert">
-          <p>{error}</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => void loadEstadisticas(true)}
-            disabled={loading}
-          >
-            Reintentar
-          </button>
+        <div className="alert alert--error" role="alert">
+          <Icon name="alertCircle" size={20} />
+          <div className="alert__body">
+            <p>{error}</p>
+            <div className="alert__actions">
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => void loadEstadisticas(true)}
+                disabled={loading}
+              >
+                Reintentar
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {loading ? (
-        <p className="state-loading" role="status" aria-live="polite">
-          Cargando estadísticas...
-        </p>
-      ) : stats ? (
-        <div style={styles.statsGrid}>
-          <div style={styles.statCard}>
-            <h3>Total Estudiantes</h3>
-            <p style={styles.statValue}>{stats.totalEstudiantes}</p>
-          </div>
-          <div style={styles.statCard}>
-            <h3>Total Notas</h3>
-            <p style={styles.statValue}>{stats.totalNotas}</p>
-          </div>
-          <div style={styles.statCard}>
-            <h3>Promedio General</h3>
-            <p style={styles.statValue}>{stats.promedioGeneral}</p>
-          </div>
+        <div className="state" role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" />
+          <p>Cargando estadísticas...</p>
         </div>
-      ) : null}
+      ) : stats ? (
+        <section aria-label="Estadísticas generales">
+          <div className="dashboard-stats">
+            <article className="dashboard-stat">
+              <div className="dashboard-stat__icon" aria-hidden="true">
+                <Icon name="students" size={22} />
+              </div>
+              <h3 className="dashboard-stat__label">Total estudiantes</h3>
+              <p className="dashboard-stat__value">{stats.totalEstudiantes}</p>
+              <p className="dashboard-stat__hint">
+                Estudiantes registrados en el sistema
+              </p>
+            </article>
+            <article className="dashboard-stat">
+              <div className="dashboard-stat__icon" aria-hidden="true">
+                <Icon name="notes" size={22} />
+              </div>
+              <h3 className="dashboard-stat__label">Total notas</h3>
+              <p className="dashboard-stat__value">{stats.totalNotas}</p>
+              <p className="dashboard-stat__hint">Calificaciones ingresadas</p>
+            </article>
+            <article className="dashboard-stat">
+              <div className="dashboard-stat__icon" aria-hidden="true">
+                <Icon name="reports" size={22} />
+              </div>
+              <h3 className="dashboard-stat__label">Promedio general</h3>
+              <p className="dashboard-stat__value">{stats.promedioGeneral}</p>
+              <p className="dashboard-stat__hint">
+                Promedio de todas las notas registradas
+              </p>
+            </article>
+          </div>
+        </section>
+      ) : (
+        <div className="state">
+          <p>No hay estadísticas disponibles por el momento.</p>
+        </div>
+      )}
 
-      <h2 style={{ color: "var(--primary)", marginBottom: "1.5rem" }}>
-        Acceso Rápido
-      </h2>
-      <div style={styles.actionsGrid}>
-        <Link to="/estudiantes" style={styles.actionCard}>
-          <h3>Gestión de Estudiantes</h3>
-          <p>Registrar, editar y eliminar estudiantes</p>
-        </Link>
-        <Link to="/notas" style={styles.actionCard}>
-          <h3>Registro de Notas</h3>
-          <p>Ingresar y gestionar calificaciones</p>
-        </Link>
-        <Link to="/reportes" style={styles.actionCard}>
-          <h3>Reportes</h3>
-          <p>Ver estadísticas y desempeño académico</p>
-        </Link>
-        <Link to="/contactos" style={styles.actionCard}>
-          <h3>Mensajes de Contacto</h3>
-          <p>Revisar y eliminar mensajes recibidos</p>
-        </Link>
-      </div>
+      <section aria-labelledby="quick-actions-title">
+        <h2 id="quick-actions-title" className="dashboard-section-title">
+          Acceso Rápido
+        </h2>
+        <div className="quick-actions">
+          <Link to="/estudiantes" className="action-card">
+            <div className="action-card__top">
+              <span className="action-card__icon" aria-hidden="true">
+                <Icon name="students" size={22} />
+              </span>
+              <Icon
+                name="arrowRight"
+                size={20}
+                className="action-card__arrow"
+              />
+            </div>
+            <h3>Gestión de Estudiantes</h3>
+            <p>Registrar, editar, buscar y eliminar estudiantes.</p>
+          </Link>
+          <Link to="/notas" className="action-card">
+            <div className="action-card__top">
+              <span className="action-card__icon" aria-hidden="true">
+                <Icon name="notes" size={22} />
+              </span>
+              <Icon
+                name="arrowRight"
+                size={20}
+                className="action-card__arrow"
+              />
+            </div>
+            <h3>Registro de Notas</h3>
+            <p>Ingresar y gestionar calificaciones por materia.</p>
+          </Link>
+          <Link to="/reportes" className="action-card">
+            <div className="action-card__top">
+              <span className="action-card__icon" aria-hidden="true">
+                <Icon name="reports" size={22} />
+              </span>
+              <Icon
+                name="arrowRight"
+                size={20}
+                className="action-card__arrow"
+              />
+            </div>
+            <h3>Reportes</h3>
+            <p>Ver estadísticas, exportar CSV e imprimir reportes.</p>
+          </Link>
+          <Link to="/contactos" className="action-card">
+            <div className="action-card__top">
+              <span className="action-card__icon" aria-hidden="true">
+                <Icon name="inbox" size={22} />
+              </span>
+              <Icon
+                name="arrowRight"
+                size={20}
+                className="action-card__arrow"
+              />
+            </div>
+            <h3>Mensajes de Contacto</h3>
+            <p>Revisar y eliminar mensajes recibidos.</p>
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

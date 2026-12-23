@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import Icon from "../components/Icon";
 import ReportesChart from "../components/ReportesChart";
+import usePageMeta from "../hooks/usePageMeta";
 import { getApiErrorMessage, reportesService } from "../services/api";
 import type { Estadisticas, ReporteGeneralItem } from "../types";
 import { downloadReporteGeneralCsv } from "../utils/reportesCsv";
@@ -7,6 +9,13 @@ import "../style/PageContent.css";
 import "../style/Reportes.css";
 
 function Reportes() {
+  usePageMeta({
+    title: "Reportes y estadísticas",
+    description:
+      "Consulta estadísticas académicas, el desempeño por estudiante y exporta los reportes en CSV o PDF.",
+    noIndex: true,
+  });
+
   const [reporteGeneral, setReporteGeneral] = useState<ReporteGeneralItem[]>(
     [],
   );
@@ -71,115 +80,153 @@ function Reportes() {
   return (
     <div className="page-content">
       <div className="page-header">
-        <h1>Reportes y Estadísticas</h1>
+        <div>
+          <span className="eyebrow">Análisis</span>
+          <h1>Reportes y Estadísticas</h1>
+          <p className="page-header__lead">
+            Indicadores generales, desempeño por estudiante y exportación de
+            resultados.
+          </p>
+        </div>
         <div className="report-actions no-print">
           <button
             type="button"
-            className="btn-secondary"
+            className="btn btn--primary"
             onClick={handleExport}
             disabled={loading || !tieneDatos}
           >
+            <Icon name="download" size={18} />
             Exportar CSV
           </button>
           <button
             type="button"
-            className="btn-secondary"
+            className="btn btn--secondary"
             onClick={() => window.print()}
             disabled={loading || !tieneDatos}
           >
+            <Icon name="print" size={18} />
             Imprimir / PDF
           </button>
         </div>
       </div>
 
+      <div className="report-print-header" aria-hidden="true">
+        <strong>UNM Ricardo Morales Avilés</strong>
+        <span>Sistema de Gestión Académica — Reporte de desempeño</span>
+      </div>
+
       {actionMessage && (
-        <div className="alert-success" role="status" aria-live="polite">
-          {actionMessage}
+        <div className="alert alert--success" role="status" aria-live="polite">
+          <Icon name="check" size={20} />
+          <div className="alert__body">
+            <p>{actionMessage}</p>
+          </div>
         </div>
       )}
 
       {error && (
-        <div className="alert-error" role="alert">
-          <p>{error}</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => void loadReportes(true)}
-            disabled={loading}
-          >
-            Reintentar
-          </button>
+        <div className="alert alert--error" role="alert">
+          <Icon name="alertCircle" size={20} />
+          <div className="alert__body">
+            <p>{error}</p>
+            <div className="alert__actions">
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => void loadReportes(true)}
+                disabled={loading}
+              >
+                Reintentar
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {loading ? (
-        <p className="state-loading" role="status" aria-live="polite">
-          Cargando reportes...
-        </p>
+        <div className="state" role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" />
+          <p>Cargando reportes...</p>
+        </div>
       ) : error && !estadisticas ? null : (
         <>
-          {/* Estadísticas Generales */}
-          <div className="estadisticas-container">
-            <h2>Estadísticas Generales</h2>
+          <section
+            className="report-stats"
+            aria-labelledby="estadisticas-title"
+          >
+            <h2 id="estadisticas-title" className="page-section-title">
+              Estadísticas Generales
+            </h2>
             <div className="stats-grid">
-              <div className="stat-card">
+              <article className="stat-card">
                 <h3>Total Estudiantes</h3>
                 <p className="stat-value">
                   {estadisticas?.totalEstudiantes ?? 0}
                 </p>
-              </div>
-              <div className="stat-card">
+              </article>
+              <article className="stat-card">
                 <h3>Total Notas</h3>
                 <p className="stat-value">{estadisticas?.totalNotas ?? 0}</p>
-              </div>
-              <div className="stat-card">
+              </article>
+              <article className="stat-card">
                 <h3>Promedio General</h3>
                 <p className="stat-value">
                   {estadisticas?.promedioGeneral ?? 0}
                 </p>
-              </div>
-              <div className="stat-card">
+              </article>
+              <article className="stat-card">
                 <h3>Mejor Calificación</h3>
                 <p className="stat-value">
                   {estadisticas?.mejorCalificacion ?? 0}
                 </p>
-              </div>
-              <div className="stat-card">
+              </article>
+              <article className="stat-card">
                 <h3>Peor Calificación</h3>
                 <p className="stat-value">
                   {estadisticas?.peorCalificacion ?? 0}
                 </p>
-              </div>
-              <div className="stat-card alert">
+              </article>
+              <article className="stat-card stat-card--alert">
                 <h3>Bajo Desempeño (&lt;60)</h3>
                 <p className="stat-value">
                   {estadisticas?.estudiantesPorDebajo60 ?? 0}
                 </p>
-              </div>
+              </article>
             </div>
-          </div>
+          </section>
 
-          {/* Gráfico */}
-          <div className="chart-container">
-            <h2>Desempeño Académico</h2>
+          <section className="report-panel" aria-labelledby="grafico-title">
+            <h2 id="grafico-title">Desempeño Académico</h2>
             <ReportesChart estudiantes={reporteGeneral} />
-          </div>
+          </section>
 
-          {/* Tabla de Desempeño */}
-          <div className="tabla-desempenio">
-            <h2>Desempeño por Estudiante</h2>
+          <section
+            className="report-panel tabla-desempenio"
+            aria-labelledby="tabla-title"
+          >
+            <h2 id="tabla-title">Desempeño por Estudiante</h2>
             {tieneDatos ? (
-              <div className="table-wrapper">
+              <div
+                className="table-wrapper"
+                role="region"
+                aria-label="Tabla de desempeño por estudiante"
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Scrollable region must be keyboard focusable (WCAG 2.1.1).
+                tabIndex={0}
+              >
                 <table className="table">
+                  <caption className="sr-only">
+                    Desempeño por estudiante con identificación, año, trimestre,
+                    promedio, cantidad de notas y estado
+                  </caption>
                   <thead>
                     <tr>
-                      <th>Estudiante</th>
-                      <th>Identificación</th>
-                      <th>Año</th>
-                      <th>Trimestre</th>
-                      <th>Promedio</th>
-                      <th>Cantidad de Notas</th>
-                      <th>Estado</th>
+                      <th scope="col">Estudiante</th>
+                      <th scope="col">Identificación</th>
+                      <th scope="col">Año</th>
+                      <th scope="col">Trimestre</th>
+                      <th scope="col">Promedio</th>
+                      <th scope="col">Cantidad de Notas</th>
+                      <th scope="col">Estado</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -208,11 +255,19 @@ function Reportes() {
                 </table>
               </div>
             ) : (
-              <p className="state-empty">
-                No hay estudiantes registrados para generar el reporte.
-              </p>
+              <div className="state">
+                <div className="state__icon" aria-hidden="true">
+                  <Icon name="reports" size={26} />
+                </div>
+                <p className="state__title">
+                  No hay estudiantes registrados para generar el reporte
+                </p>
+                <p>
+                  Registra estudiantes y notas para ver el desempeño académico.
+                </p>
+              </div>
             )}
-          </div>
+          </section>
         </>
       )}
     </div>

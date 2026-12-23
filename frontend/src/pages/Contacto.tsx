@@ -1,4 +1,12 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import Icon from "../components/Icon";
+import usePageMeta from "../hooks/usePageMeta";
 import { contactosService, getApiErrorMessage } from "../services/api";
 import type { ContactoPayload } from "../types";
 import "../style/Form.css";
@@ -50,11 +58,27 @@ const validateContacto = (data: ContactoPayload): ContactoErrors => {
 };
 
 function Contacto() {
+  usePageMeta({
+    title: "Contacto",
+    description:
+      "Envía una consulta o sugerencia a la UNM Ricardo Morales Avilés a través del formulario de contacto.",
+  });
+
   const [formData, setFormData] = useState<ContactoPayload>({ ...EMPTY_FORM });
   const [fieldErrors, setFieldErrors] = useState<ContactoErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [failedSubmitCount, setFailedSubmitCount] = useState(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  const hasFieldErrors = Object.values(fieldErrors).some(Boolean);
+
+  useEffect(() => {
+    if (failedSubmitCount > 0) {
+      summaryRef.current?.focus();
+    }
+  }, [failedSubmitCount]);
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -78,7 +102,10 @@ function Contacto() {
     setFieldErrors(errors);
     setError(null);
     setSuccess(null);
-    if (Object.keys(errors).length > 0) return;
+    if (Object.keys(errors).length > 0) {
+      setFailedSubmitCount((count) => count + 1);
+      return;
+    }
 
     setSubmitting(true);
 
@@ -110,22 +137,52 @@ function Contacto() {
 
   return (
     <div className="page-content">
-      <div className="auth-container contacto-container">
-        <h1>Contacto</h1>
-        <p className="contacto-intro">
-          ¿Tienes preguntas sobre el sistema o deseas comunicarte con la
-          institución? Completa el formulario y te responderemos a la brevedad.
-        </p>
+      <div className="auth-container auth-container--wide">
+        <header className="auth-header">
+          <div className="auth-header__icon" aria-hidden="true">
+            <Icon name="mail" size={26} />
+          </div>
+          <h1>Contacto</h1>
+          <p>
+            ¿Tienes preguntas sobre el sistema o deseas comunicarte con la
+            institución? Completa el formulario y te responderemos a la
+            brevedad.
+          </p>
+        </header>
 
         {success && (
-          <div className="alert-success" role="status" aria-live="polite">
-            {success}
+          <div
+            className="alert alert--success"
+            role="status"
+            aria-live="polite"
+          >
+            <Icon name="check" size={20} />
+            <div className="alert__body">
+              <p>{success}</p>
+            </div>
           </div>
         )}
 
         {error && (
-          <div id="contacto-error" className="alert-error" role="alert">
-            {error}
+          <div id="contacto-error" className="alert alert--error" role="alert">
+            <Icon name="alertCircle" size={20} />
+            <div className="alert__body">
+              <p>{error}</p>
+            </div>
+          </div>
+        )}
+
+        {hasFieldErrors && (
+          <div
+            ref={summaryRef}
+            className="alert alert--error form-error-summary"
+            role="alert"
+            tabIndex={-1}
+          >
+            <Icon name="alertCircle" size={20} />
+            <div className="alert__body">
+              <p>Revise los campos marcados antes de continuar.</p>
+            </div>
           </div>
         )}
 
@@ -133,13 +190,26 @@ function Contacto() {
           className="form auth-form"
           onSubmit={(event) => void handleSubmit(event)}
           noValidate
+          aria-busy={submitting}
         >
+          <p className="form-legend">
+            Los campos marcados con <span aria-hidden="true">*</span> son
+            obligatorios.
+          </p>
+
           <div className="form-field">
-            <label htmlFor="contacto-nombre">Nombre</label>
+            <label htmlFor="contacto-nombre">
+              Nombre{" "}
+              <span className="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
             <input
               id="contacto-nombre"
               name="nombre"
               type="text"
+              autoComplete="name"
+              maxLength={100}
               value={formData.nombre}
               onChange={handleChange}
               aria-invalid={fieldErrors.nombre ? true : undefined}
@@ -149,22 +219,25 @@ function Contacto() {
               required
             />
             {fieldErrors.nombre && (
-              <p
-                id="contacto-nombre-error"
-                className="field-error"
-                role="alert"
-              >
+              <p id="contacto-nombre-error" className="field-error">
                 {fieldErrors.nombre}
               </p>
             )}
           </div>
 
           <div className="form-field">
-            <label htmlFor="contacto-correo">Correo electrónico</label>
+            <label htmlFor="contacto-correo">
+              Correo electrónico{" "}
+              <span className="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
             <input
               id="contacto-correo"
               name="correo"
               type="email"
+              autoComplete="email"
+              maxLength={100}
               value={formData.correo}
               onChange={handleChange}
               aria-invalid={fieldErrors.correo ? true : undefined}
@@ -174,22 +247,24 @@ function Contacto() {
               required
             />
             {fieldErrors.correo && (
-              <p
-                id="contacto-correo-error"
-                className="field-error"
-                role="alert"
-              >
+              <p id="contacto-correo-error" className="field-error">
                 {fieldErrors.correo}
               </p>
             )}
           </div>
 
           <div className="form-field">
-            <label htmlFor="contacto-asunto">Asunto</label>
+            <label htmlFor="contacto-asunto">
+              Asunto{" "}
+              <span className="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
             <input
               id="contacto-asunto"
               name="asunto"
               type="text"
+              maxLength={150}
               value={formData.asunto}
               onChange={handleChange}
               aria-invalid={fieldErrors.asunto ? true : undefined}
@@ -199,22 +274,24 @@ function Contacto() {
               required
             />
             {fieldErrors.asunto && (
-              <p
-                id="contacto-asunto-error"
-                className="field-error"
-                role="alert"
-              >
+              <p id="contacto-asunto-error" className="field-error">
                 {fieldErrors.asunto}
               </p>
             )}
           </div>
 
           <div className="form-field">
-            <label htmlFor="contacto-mensaje">Mensaje</label>
+            <label htmlFor="contacto-mensaje">
+              Mensaje{" "}
+              <span className="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
             <textarea
               id="contacto-mensaje"
               name="mensaje"
               rows={6}
+              maxLength={5000}
               value={formData.mensaje}
               onChange={handleChange}
               aria-invalid={fieldErrors.mensaje ? true : undefined}
@@ -224,17 +301,18 @@ function Contacto() {
               required
             />
             {fieldErrors.mensaje && (
-              <p
-                id="contacto-mensaje-error"
-                className="field-error"
-                role="alert"
-              >
+              <p id="contacto-mensaje-error" className="field-error">
                 {fieldErrors.mensaje}
               </p>
             )}
           </div>
 
-          <button type="submit" className="btn-submit" disabled={submitting}>
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={submitting}
+          >
+            <Icon name="mail" size={18} />
             {submitting ? "Enviando..." : "Enviar mensaje"}
           </button>
         </form>

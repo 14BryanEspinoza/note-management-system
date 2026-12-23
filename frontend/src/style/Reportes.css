@@ -1,158 +1,293 @@
-.estadisticas-container {
-  margin-bottom: 3rem;
-}
-
-.estadisticas-container h2 {
-  color: var(--primary);
-  margin-bottom: 1.5rem;
-}
+/* ============================================================
+   Reports: statistics, chart panel, performance table and print.
+   ============================================================ */
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: var(--space-4);
 }
 
 .stat-card {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: white;
-  padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   text-align: center;
+  transition:
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .stat-card h3 {
-  font-size: 0.9rem;
-  margin-bottom: 1rem;
-  font-weight: 600;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .stat-value {
-  font-size: 2rem;
-  font-weight: bold;
+  margin-bottom: 0;
+  color: var(--color-heading);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.1;
 }
 
-.stat-card.alert {
-  background: linear-gradient(135deg, #dc3545, #c82333);
+.stat-card--alert {
+  border-top-color: var(--color-danger);
 }
 
-.chart-container {
-  background-color: white;
-  padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 3rem;
+.stat-card--alert .stat-value {
+  color: var(--color-danger-text);
 }
 
-.chart-container h2 {
-  color: var(--primary);
-  margin-bottom: 1.5rem;
+.report-panel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color var(--transition),
+    border-color var(--transition);
 }
 
-.tabla-desempenio {
-  background-color: white;
-  padding: 2rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.report-panel h2 {
+  margin-bottom: var(--space-5);
+  font-size: var(--text-xl);
 }
 
-.tabla-desempenio h2 {
-  color: var(--primary);
-  margin-bottom: 1.5rem;
+.report-panel .table-wrapper {
+  margin-bottom: 0;
 }
 
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-height: 280px;
+}
+
+.chart-wrapper canvas {
+  max-width: 100%;
+}
+
+.status-bien,
 .status-bajo {
-  background-color: #dc3545;
-  color: white;
-  padding: 0.4rem 0.8rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .status-bien {
-  background-color: #28a745;
-  color: white;
-  padding: 0.4rem 0.8rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
+}
+
+.status-bajo {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .report-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
-.tabla-desempenio .table-wrapper {
-  margin-bottom: 0;
+.report-print-header {
+  display: none;
 }
 
-@media print {
-  .navbar-main,
-  .no-print,
+@media (max-width: 640px) {
   .report-actions {
-    display: none !important;
+    width: 100%;
   }
 
-  body {
-    background-color: #ffffff;
+  .report-actions .btn {
+    flex: 1 1 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Print / PDF ---------- */
+@media print {
+  @page {
+    margin: 1.2cm;
   }
 
   .page-content {
-    max-width: none;
-    padding: 0;
-    margin: 0;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
-  .estadisticas-container {
-    margin-bottom: 1.5rem;
+  .page-header {
+    margin-bottom: 0.5cm !important;
+  }
+
+  .page-header h1 {
+    color: #000000 !important;
+    font-size: 18pt !important;
+  }
+
+  .report-actions,
+  .no-print {
+    display: none !important;
+  }
+
+  .report-print-header {
+    display: block !important;
+    margin-bottom: 0.45cm !important;
+    padding-bottom: 0.25cm !important;
+    border-bottom: 2px solid #009dd5 !important;
+    color: #000000 !important;
+  }
+
+  .report-print-header strong {
+    display: block;
+    font-size: 11pt;
+  }
+
+  .report-print-header span {
+    font-size: 9pt;
+    color: #333333 !important;
   }
 
   .stats-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 0.35cm !important;
+    margin-bottom: 0.5cm !important;
   }
 
   .stat-card,
-  .stat-card.alert {
-    color: #000000;
-    background: #ffffff;
-    border: 1px solid #cccccc;
-    box-shadow: none;
-    padding: 1rem;
+  .stat-card--alert {
+    padding: 0.3cm !important;
+    border: 1px solid #999999 !important;
+    border-top: 2px solid #009dd5 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    color: #000000 !important;
     break-inside: avoid;
+    transform: none !important;
+  }
+
+  .stat-card--alert {
+    border-top-color: #b42318 !important;
+  }
+
+  .stat-card h3,
+  .stat-value,
+  .stat-card--alert .stat-value {
+    color: #000000 !important;
+  }
+
+  .stat-card h3 {
+    font-size: 8pt !important;
+    margin-bottom: 0.15cm !important;
   }
 
   .stat-value {
-    font-size: 1.5rem;
+    font-size: 14pt !important;
   }
 
-  .chart-container,
-  .tabla-desempenio {
-    background-color: #ffffff;
-    box-shadow: none;
-    border: 1px solid #cccccc;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
+  .report-panel {
+    padding: 0.4cm !important;
+    margin-bottom: 0.5cm !important;
+    border: 1px solid #999999 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
     break-inside: avoid;
   }
 
+  .report-panel h2 {
+    margin-bottom: 0.3cm !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+  }
+
+  .chart-wrapper {
+    min-height: 0 !important;
+    max-height: 9cm;
+    overflow: hidden;
+  }
+
+  .chart-wrapper canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .table-wrapper {
+    overflow: visible !important;
+    border: 1px solid #999999 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    margin-bottom: 0 !important;
+  }
+
   .table {
-    box-shadow: none;
-    border: 1px solid #cccccc;
+    min-width: 0 !important;
+    width: 100% !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 8.5pt !important;
   }
 
-  .table thead {
-    background-color: #eeeeee;
-    color: #000000;
+  .table thead th {
+    position: static !important;
+    padding: 0.25cm 0.3cm !important;
+    border-bottom: 1px solid #666666 !important;
+    background: #eef3f8 !important;
+    color: #000000 !important;
+    font-size: 8pt !important;
+    white-space: normal !important;
   }
 
-  .status-bajo,
-  .status-bien {
-    color: #000000;
-    background-color: #eeeeee;
-    border: 1px solid #cccccc;
+  .table th,
+  .table td {
+    padding: 0.22cm 0.3cm !important;
+    border-bottom: 1px solid #cccccc !important;
+    color: #000000 !important;
+    background: transparent !important;
+  }
+
+  .table tbody tr {
+    break-inside: avoid;
+  }
+
+  .status-bien,
+  .status-bajo {
+    padding: 0.05cm 0.15cm !important;
+    border: 1px solid #999999 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #000000 !important;
   }
 }

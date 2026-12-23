@@ -1,103 +1,152 @@
+/* ============================================================
+   Responsive tables and contact message cards.
+   ============================================================ */
+
 .table-wrapper {
   width: 100%;
+  margin-bottom: var(--space-6);
   overflow-x: auto;
-  margin-bottom: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrapper:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .table {
   width: 100%;
+  min-width: 680px;
   border-collapse: collapse;
-  background-color: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.table thead {
-  background-color: var(--primary);
-  color: white;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
 }
 
 .table th,
 .table td {
-  padding: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  transition: background-color var(--transition-fast);
 }
 
 .table tbody tr:hover {
-  background-color: #f0f0f0;
+  background: var(--color-surface-alt);
 }
 
-.table tbody tr:nth-child(even) {
-  background-color: #f9f9f9;
+.table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-.btn-edit,
-.btn-delete {
-  padding: 0.5rem 1rem;
-  margin-right: 0.5rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: opacity 0.3s;
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
-.btn-edit {
-  background-color: var(--secondary);
-  color: white;
+.table-actions .btn {
+  min-height: 36px;
+  padding: 0.4rem 0.75rem;
 }
 
-.btn-delete {
-  background-color: #dc3545;
-  color: white;
+.table-empty {
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--color-text-muted);
 }
 
-.btn-edit:hover:not(:disabled),
-.btn-delete:hover:not(:disabled) {
-  opacity: 0.8;
-}
-
-.btn-edit:disabled,
-.btn-delete:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
+/* Contact messages */
 .contacto-list {
-  list-style: none;
   display: grid;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: var(--space-4);
+  padding: 0;
+  margin: 0 0 var(--space-6);
+  list-style: none;
 }
 
 .contacto-card {
-  background-color: #ffffff;
-  padding: 1.5rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.contacto-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .contacto-card-header {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .contacto-card-header h2 {
-  font-size: 1.2rem;
-  color: var(--primary);
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.contacto-card-header time,
+.contacto-card-header .contacto-date {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
 
 .contacto-meta {
-  margin-bottom: 0.75rem;
-  color: #444444;
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.contacto-meta strong {
+  color: var(--color-heading);
 }
 
 .contacto-mensaje {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  line-height: 1.6;
   white-space: pre-wrap;
-  margin-bottom: 1rem;
-  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .contacto-card {
+    padding: var(--space-4);
+  }
+
+  .contacto-card .btn {
+    width: 100%;
+  }
 }
