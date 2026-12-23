@@ -168,27 +168,54 @@ raíz documentados y CI inicial creado.
 
 **Objetivo:** backend determinista, seguro y con el modelo canónico consolidado.
 
-- [ ] **F2-1** Separar `app.js` (Express configurable/testeable) y `server.js`
+- [x] **F2-1** Separar `app.js` (Express configurable/testeable) y `server.js`
       (bootstrap/`listen`), esperar `initDatabase()` y fallar rápido si la DB no inicia.
-- [ ] **F2-2** Configurar entorno validado: `DATABASE_PATH` absoluto, `NODE_ENV`,
+      **Evidencia:** `backend/src/app.ts` exporta la app; `server.ts` espera la
+      inicialización, registra logging, valida entorno y cierra con señales; fallos de
+      DB/puerto inválido terminan con código 1.
+- [x] **F2-2** Configurar entorno validado: `DATABASE_PATH` absoluto, `NODE_ENV`,
       `PORT`, `CORS_ORIGIN`, `SESSION_HOURS`, credenciales de seed admin; eliminar
       ruta hardcodeada y el `DROP TABLE Estudiantes_backup` de `initDatabase`.
-- [ ] **F2-3** Activar `PRAGMA foreign_keys = ON`, revisar constraints/índices y definir
+      **Evidencia:** `backend/src/config/env.ts` valida/parsea variables;
+      `database.ts` respeta `DATABASE_PATH`; `initDatabase.ts` ya no dropea backup;
+      `.env.example` documenta las variables actuales (CORS/sesión/seed se usan en Fase 3).
+- [x] **F2-3** Activar `PRAGMA foreign_keys = ON`, revisar constraints/índices y definir
       estrategia de sync/migración no destructiva.
-- [ ] **F2-4** Implementar modelo canónico: `Estudiante` con `anio` (1–5), `trimestre`
+      **Evidencia:** PRAGMA activo en arranque; `initDatabase` usa `sync()` no
+      destructivo y detecta esquema legacy; script `migrate:grado` con rebuild
+      transaccional y tabla `Estudiantes_grado_backup`.
+- [x] **F2-4** Implementar modelo canónico: `Estudiante` con `anio` (1–5), `trimestre`
       (1–3), `numeroIdentificacion` único, `correo` opcional validado; `Nota` con FK y
       rangos; modelos nuevos `Usuario`, `Sesion`, `Contacto`.
-- [ ] **F2-5** Escribir migración/rebuild para el `grado` existente (parseo o valor por
+      **Evidencia:** modelos actualizados en `backend/src/models/`; `Reportes` y
+      frontend actualizados a `anio`/`trimestre`; `Usuario` con `nombre`, `usuario`,
+      `passwordHash` y `salt` (sin rol en el donor).
+- [x] **F2-5** Escribir migración/rebuild para el `grado` existente (parseo o valor por
       defecto) o documentar que la DB se reconstruye desde seed si no hay datos que
       preservar.
-- [ ] **F2-6** Validación de entrada con Zod o equivalente: schemas para auth,
+      **Evidencia:** `backend/src/scripts/migrateGrado.ts` + `pnpm migrate:grado`;
+      probado con filas legacy (`3`→`3/1`, `5°`→`5/1`, `sin grado`→`1/1`), backup
+      preservado, segunda ejecución idempotente; DB local vacía reconstruida.
+- [x] **F2-6** Validación de entrada con Zod o equivalente: schemas para auth,
       estudiantes, notas, contactos y params `:id`; whitelisting de campos en create/update;
       validaciones de rango, email, longitudes y duplicados.
-- [ ] **F2-7** Middleware central de errores y 404 JSON para `/api`: sin stack/SQL en
+      **Evidencia:** Zod en `backend/src/validation/` para estudiantes, notas,
+      contactos y `:id`; campos desconocidos rechazados (p. ej. `grado`/`id`),
+      rangos/email/duplicados/FK mapeados a 4xx en español.
+- [x] **F2-7** Middleware central de errores y 404 JSON para `/api`: sin stack/SQL en
       producción, códigos HTTP correctos, mensajes en español; `express.json({ limit })`;
       desactivar `x-powered-by`.
-- [ ] **F2-8** Health check con verificación de DB, logging básico de requests y cierre
+      **Evidencia:** `errorHandler.ts` central y 404 JSON; límite `100kb`; header
+      `X-Powered-By` ausente verificado por curl.
+- [x] **F2-8** Health check con verificación de DB, logging básico de requests y cierre
       ordenado `SIGINT`/`SIGTERM` con `sequelize.close()`.
+      **Evidencia:** `GET /api/health` devuelve `{status:"ok",database:"ok"}` (503 si
+      DB falla); request logger; cierre ordenado con `sequelize.close()` y exit 0.
+- [x] **Verificación Fase 2:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`,
+      `pnpm build` y smoke API con SQLite temporal pasan: health 200, create válido 201,
+      rango inválido 400, duplicado 409, 404 JSON, sin `X-Powered-By`. La verificación
+      independiente quedó pendiente por límite del proveedor; se verificó desde el
+      orquestador.
 
 **Salida:** API base con modelo canónico, validación, errores seguros y arranque
 determinista; `GET /api/health` verifica la DB.
