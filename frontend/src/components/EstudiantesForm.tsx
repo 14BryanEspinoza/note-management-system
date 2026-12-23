@@ -1,6 +1,13 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { ANIOS, TRIMESTRES } from "../constants";
 import type { Estudiante, EstudiantePayload } from "../types";
+import Icon from "./Icon";
 import "../style/Form.css";
 
 interface EstudiantesFormProps {
@@ -98,6 +105,16 @@ function EstudiantesForm({
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [failedSubmitCount, setFailedSubmitCount] = useState(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  const hasErrors = Object.values(errors).some(Boolean);
+
+  useEffect(() => {
+    if (failedSubmitCount > 0) {
+      summaryRef.current?.focus();
+    }
+  }, [failedSubmitCount]);
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -119,7 +136,10 @@ function EstudiantesForm({
 
     const validationErrors = validateForm(formData);
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+    if (Object.keys(validationErrors).length > 0) {
+      setFailedSubmitCount((count) => count + 1);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -143,15 +163,41 @@ function EstudiantesForm({
       className="form"
       onSubmit={(event) => void handleSubmit(event)}
       noValidate
+      aria-busy={submitting}
     >
-      <h2>{estudianteEditar ? "Editar Estudiante" : "Nuevo Estudiante"}</h2>
+      <h2>{estudianteEditar ? "Editar estudiante" : "Nuevo estudiante"}</h2>
+      <p className="form-legend">
+        Los campos marcados con <span aria-hidden="true">*</span> son
+        obligatorios.
+      </p>
+
+      {hasErrors && (
+        <div
+          ref={summaryRef}
+          className="alert alert--error form-error-summary"
+          role="alert"
+          tabIndex={-1}
+        >
+          <Icon name="alertCircle" size={20} />
+          <div className="alert__body">
+            <p>Revise los campos marcados antes de continuar.</p>
+          </div>
+        </div>
+      )}
 
       <div className="form-field">
-        <label htmlFor="estudiante-nombre">Nombre</label>
+        <label htmlFor="estudiante-nombre">
+          Nombre{" "}
+          <span className="required-mark" aria-hidden="true">
+            *
+          </span>
+        </label>
         <input
           id="estudiante-nombre"
           type="text"
           name="nombre"
+          autoComplete="given-name"
+          maxLength={100}
           value={formData.nombre}
           onChange={handleChange}
           aria-invalid={errors.nombre ? true : undefined}
@@ -161,18 +207,25 @@ function EstudiantesForm({
           required
         />
         {errors.nombre && (
-          <p id="estudiante-nombre-error" className="field-error" role="alert">
+          <p id="estudiante-nombre-error" className="field-error">
             {errors.nombre}
           </p>
         )}
       </div>
 
       <div className="form-field">
-        <label htmlFor="estudiante-apellido">Apellido</label>
+        <label htmlFor="estudiante-apellido">
+          Apellido{" "}
+          <span className="required-mark" aria-hidden="true">
+            *
+          </span>
+        </label>
         <input
           id="estudiante-apellido"
           type="text"
           name="apellido"
+          autoComplete="family-name"
+          maxLength={100}
           value={formData.apellido}
           onChange={handleChange}
           aria-invalid={errors.apellido ? true : undefined}
@@ -182,11 +235,7 @@ function EstudiantesForm({
           required
         />
         {errors.apellido && (
-          <p
-            id="estudiante-apellido-error"
-            className="field-error"
-            role="alert"
-          >
+          <p id="estudiante-apellido-error" className="field-error">
             {errors.apellido}
           </p>
         )}
@@ -194,12 +243,17 @@ function EstudiantesForm({
 
       <div className="form-field">
         <label htmlFor="estudiante-identificacion">
-          Número de identificación
+          Número de identificación{" "}
+          <span className="required-mark" aria-hidden="true">
+            *
+          </span>
         </label>
         <input
           id="estudiante-identificacion"
           type="text"
           name="numeroIdentificacion"
+          autoComplete="off"
+          maxLength={20}
           value={formData.numeroIdentificacion}
           onChange={handleChange}
           aria-invalid={errors.numeroIdentificacion ? true : undefined}
@@ -211,11 +265,7 @@ function EstudiantesForm({
           required
         />
         {errors.numeroIdentificacion && (
-          <p
-            id="estudiante-identificacion-error"
-            className="field-error"
-            role="alert"
-          >
+          <p id="estudiante-identificacion-error" className="field-error">
             {errors.numeroIdentificacion}
           </p>
         )}
@@ -223,7 +273,12 @@ function EstudiantesForm({
 
       <div className="form-row">
         <div className="form-field">
-          <label htmlFor="estudiante-anio">Año</label>
+          <label htmlFor="estudiante-anio">
+            Año{" "}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
+          </label>
           <select
             id="estudiante-anio"
             name="anio"
@@ -240,14 +295,19 @@ function EstudiantesForm({
             ))}
           </select>
           {errors.anio && (
-            <p id="estudiante-anio-error" className="field-error" role="alert">
+            <p id="estudiante-anio-error" className="field-error">
               {errors.anio}
             </p>
           )}
         </div>
 
         <div className="form-field">
-          <label htmlFor="estudiante-trimestre">Trimestre</label>
+          <label htmlFor="estudiante-trimestre">
+            Trimestre{" "}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
+          </label>
           <select
             id="estudiante-trimestre"
             name="trimestre"
@@ -266,11 +326,7 @@ function EstudiantesForm({
             ))}
           </select>
           {errors.trimestre && (
-            <p
-              id="estudiante-trimestre-error"
-              className="field-error"
-              role="alert"
-            >
+            <p id="estudiante-trimestre-error" className="field-error">
               {errors.trimestre}
             </p>
           )}
@@ -283,6 +339,8 @@ function EstudiantesForm({
           id="estudiante-correo"
           type="email"
           name="correo"
+          autoComplete="email"
+          maxLength={100}
           value={formData.correo}
           onChange={handleChange}
           aria-invalid={errors.correo ? true : undefined}
@@ -291,24 +349,28 @@ function EstudiantesForm({
           }
         />
         {errors.correo && (
-          <p id="estudiante-correo-error" className="field-error" role="alert">
+          <p id="estudiante-correo-error" className="field-error">
             {errors.correo}
           </p>
         )}
       </div>
 
       <div className="form-actions">
-        <button type="submit" className="btn-submit" disabled={submitting}>
+        <button
+          type="submit"
+          className="btn btn--primary"
+          disabled={submitting}
+        >
           {submitting
             ? "Guardando..."
             : estudianteEditar
-              ? "Actualizar"
-              : "Crear"}
+              ? "Actualizar estudiante"
+              : "Crear estudiante"}
         </button>
         {estudianteEditar && onCancel && (
           <button
             type="button"
-            className="btn-secondary"
+            className="btn btn--secondary"
             onClick={onCancel}
             disabled={submitting}
           >

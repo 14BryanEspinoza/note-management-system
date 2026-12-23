@@ -2,13 +2,70 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Sistema de gestión académica para registrar estudiantes, notas y reportes de desempeño."
+      content="Sistema de Gestión Académica de la UNM Ricardo Morales Avilés: registra estudiantes, calificaciones y consulta reportes de desempeño."
     />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#0b2545"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#071526"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_NI" />
+    <meta
+      property="og:site_name"
+      content="Sistema de Gestión Académica — UNM Ricardo Morales Avilés"
+    />
+    <meta
+      property="og:title"
+      content="Sistema de Gestión Académica | UNM Ricardo Morales Avilés"
+    />
+    <meta
+      property="og:description"
+      content="Registra estudiantes, gestiona calificaciones y consulta reportes de desempeño académico."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Sistema de Gestión Académica | UNM Ricardo Morales Avilés"
+    />
+    <meta
+      name="twitter:description"
+      content="Registra estudiantes, gestiona calificaciones y consulta reportes de desempeño académico."
+    />
+
     <title>Sistema de Gestión Académica | UNM Ricardo Morales Avilés</title>
+
+    <!-- Apply the saved/system theme before first paint to avoid a flash. -->
+    <script>
+      (function () {
+        try {
+          var key = "note-management.theme";
+          var stored = localStorage.getItem(key);
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : window.matchMedia &&
+                  window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

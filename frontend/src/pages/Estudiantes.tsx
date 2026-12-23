@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
+import ConfirmDialog from "../components/ConfirmDialog";
 import EstudiantesForm from "../components/EstudiantesForm";
 import EstudiantesTable from "../components/EstudiantesTable";
+import Icon from "../components/Icon";
 import { ANIOS, TRIMESTRES } from "../constants";
+import usePageMeta from "../hooks/usePageMeta";
 import { estudiantesService, getApiErrorMessage } from "../services/api";
 import type { Estudiante, EstudiantePayload } from "../types";
 import "../style/PageContent.css";
 
 function Estudiantes() {
+  usePageMeta({
+    title: "Estudiantes",
+    description:
+      "Registra, busca y actualiza estudiantes del Sistema de Gestión Académica.",
+    noIndex: true,
+  });
+
   const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -17,6 +27,7 @@ function Estudiantes() {
   );
   const [formVersion, setFormVersion] = useState(0);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Estudiante | null>(null);
   const [search, setSearch] = useState("");
   const [filtroAnio, setFiltroAnio] = useState("");
   const [filtroTrimestre, setFiltroTrimestre] = useState("");
@@ -85,19 +96,18 @@ function Estudiantes() {
     await loadEstudiantes(false);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!window.confirm("¿Está seguro de eliminar este estudiante?")) {
-      return;
-    }
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    const target = pendingDelete;
 
     setFormError(null);
     setSuccess(null);
-    setDeletingId(id);
+    setDeletingId(target.id);
 
     try {
-      await estudiantesService.delete(id);
+      await estudiantesService.delete(target.id);
       setSuccess("Estudiante eliminado correctamente.");
-      if (estudianteEditar?.id === id) {
+      if (estudianteEditar?.id === target.id) {
         setEstudianteEditar(null);
         setFormVersion((version) => version + 1);
       }
@@ -108,6 +118,7 @@ function Estudiantes() {
       );
     } finally {
       setDeletingId(null);
+      setPendingDelete(null);
     }
   };
 
@@ -143,32 +154,56 @@ function Estudiantes() {
     return matchesSearch && matchesAnio && matchesTrimestre;
   });
 
+  const pendingDeleteName = pendingDelete
+    ? `${pendingDelete.nombre} ${pendingDelete.apellido}`
+    : "";
+
   return (
     <div className="page-content">
-      <h1>Gestión de Estudiantes</h1>
+      <div className="page-header">
+        <div>
+          <span className="eyebrow">Gestión académica</span>
+          <h1>Gestión de Estudiantes</h1>
+          <p className="page-header__lead">
+            Registra estudiantes, filtra el listado y actualiza su información
+            académica.
+          </p>
+        </div>
+      </div>
 
       {success && (
-        <div className="alert-success" role="status" aria-live="polite">
-          {success}
+        <div className="alert alert--success" role="status" aria-live="polite">
+          <Icon name="check" size={20} />
+          <div className="alert__body">
+            <p>{success}</p>
+          </div>
         </div>
       )}
 
       {loadError && (
-        <div className="alert-error" role="alert">
-          <p>{loadError}</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => void loadEstudiantes(true)}
-          >
-            Reintentar
-          </button>
+        <div className="alert alert--error" role="alert">
+          <Icon name="alertCircle" size={20} />
+          <div className="alert__body">
+            <p>{loadError}</p>
+            <div className="alert__actions">
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => void loadEstudiantes(true)}
+              >
+                Reintentar
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {formError && (
-        <div className="alert-error" role="alert">
-          {formError}
+        <div className="alert alert--error" role="alert">
+          <Icon name="alertCircle" size={20} />
+          <div className="alert__body">
+            <p>{formError}</p>
+          </div>
         </div>
       )}
 
@@ -219,24 +254,43 @@ function Estudiantes() {
         </div>
       )}
 
+      {!loading && estudiantes.length > 0 && (
+        <p className="results-count" role="status" aria-live="polite">
+          Mostrando {filteredEstudiantes.length} de {estudiantes.length}{" "}
+          estudiantes.
+        </p>
+      )}
+
       {loading ? (
-        <p className="state-loading" role="status" aria-live="polite">
-          Cargando estudiantes...
-        </p>
+        <div className="state" role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" />
+          <p>Cargando estudiantes...</p>
+        </div>
       ) : estudiantes.length === 0 ? (
-        <p className="state-empty">
-          No hay estudiantes registrados. Complete el formulario para crear el
-          primero.
-        </p>
+        <div className="state">
+          <div className="state__icon" aria-hidden="true">
+            <Icon name="students" size={26} />
+          </div>
+          <p className="state__title">Aún no hay estudiantes registrados</p>
+          <p>
+            Completa el formulario para crear el primer estudiante del sistema.
+          </p>
+        </div>
       ) : filteredEstudiantes.length === 0 ? (
-        <p className="state-empty">
-          No se encontraron estudiantes con los filtros aplicados.
-        </p>
+        <div className="state">
+          <div className="state__icon" aria-hidden="true">
+            <Icon name="search" size={26} />
+          </div>
+          <p className="state__title">
+            No se encontraron estudiantes con los filtros aplicados
+          </p>
+          <p>Ajusta la búsqueda o limpia los filtros para ver todos.</p>
+        </div>
       ) : (
         <EstudiantesTable
           estudiantes={filteredEstudiantes}
           onEdit={handleEdit}
-          onDelete={(id) => void handleDelete(id)}
+          onDelete={(estudiante) => setPendingDelete(estudiante)}
           deletingId={deletingId}
         />
       )}
@@ -246,6 +300,23 @@ function Estudiantes() {
         onSubmit={handleSubmit}
         estudianteEditar={estudianteEditar}
         onCancel={handleCancelEdit}
+      />
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Eliminar estudiante"
+        message={
+          pendingDelete
+            ? `¿Está seguro de eliminar a ${pendingDeleteName}? Esta acción no se puede deshacer.`
+            : ""
+        }
+        confirmLabel="Eliminar estudiante"
+        loadingLabel="Eliminando..."
+        loading={deletingId !== null}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => {
+          if (deletingId === null) setPendingDelete(null);
+        }}
       />
     </div>
   );

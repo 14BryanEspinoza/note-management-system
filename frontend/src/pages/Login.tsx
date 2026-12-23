@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import Icon from "../components/Icon";
 import { useAuth } from "../context/AuthContext";
+import usePageMeta from "../hooks/usePageMeta";
 import { getApiErrorMessage } from "../services/api";
 import "../style/Form.css";
 import "../style/PageContent.css";
@@ -27,14 +29,28 @@ const resolveSafeRedirect = (state: unknown): string => {
 };
 
 function Login() {
+  usePageMeta({
+    title: "Iniciar sesión",
+    description:
+      "Inicia sesión en el Sistema de Gestión Académica de la UNM Ricardo Morales Avilés.",
+    noIndex: true,
+  });
+
   const { usuario, loading, sessionExpired, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const errorRef = useRef<HTMLDivElement>(null);
 
   const [nombreUsuario, setNombreUsuario] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (error) {
+      errorRef.current?.focus();
+    }
+  }, [error]);
 
   if (!loading && usuario) {
     return <Navigate to="/dashboard" replace />;
@@ -42,8 +58,11 @@ function Login() {
 
   if (loading) {
     return (
-      <div className="page-content" role="status" aria-live="polite">
-        <p>Validando sesión...</p>
+      <div className="page-content">
+        <div className="state route-fallback" role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" />
+          <p>Validando sesión...</p>
+        </div>
       </div>
     );
   }
@@ -73,17 +92,37 @@ function Login() {
   return (
     <div className="page-content">
       <div className="auth-container">
-        <h1>Iniciar sesión</h1>
+        <header className="auth-header">
+          <div className="auth-header__icon" aria-hidden="true">
+            <Icon name="login" size={26} />
+          </div>
+          <h1>Iniciar sesión</h1>
+          <p>Accede al panel de gestión académica con tus credenciales.</p>
+        </header>
 
         {sessionExpired && (
-          <div className="alert-info" role="status" aria-live="polite">
-            Tu sesión ha expirado. Inicia sesión nuevamente para continuar.
+          <div className="alert alert--info" role="status" aria-live="polite">
+            <Icon name="info" size={20} />
+            <div className="alert__body">
+              <p>
+                Tu sesión ha expirado. Inicia sesión nuevamente para continuar.
+              </p>
+            </div>
           </div>
         )}
 
         {error && (
-          <div id="login-error" className="alert-error" role="alert">
-            {error}
+          <div
+            ref={errorRef}
+            id="login-error"
+            className="alert alert--error"
+            role="alert"
+            tabIndex={-1}
+          >
+            <Icon name="alertCircle" size={20} />
+            <div className="alert__body">
+              <p>{error}</p>
+            </div>
           </div>
         )}
 
@@ -91,9 +130,20 @@ function Login() {
           className="form auth-form"
           onSubmit={(event) => void handleSubmit(event)}
           noValidate
+          aria-busy={submitting}
         >
+          <p className="form-legend">
+            Los campos marcados con <span aria-hidden="true">*</span> son
+            obligatorios.
+          </p>
+
           <div className="form-field">
-            <label htmlFor="login-usuario">Usuario</label>
+            <label htmlFor="login-usuario">
+              Usuario{" "}
+              <span className="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
             <input
               id="login-usuario"
               name="usuario"
@@ -108,7 +158,12 @@ function Login() {
           </div>
 
           <div className="form-field">
-            <label htmlFor="login-password">Contraseña</label>
+            <label htmlFor="login-password">
+              Contraseña{" "}
+              <span className="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
             <input
               id="login-password"
               name="password"
@@ -122,7 +177,11 @@ function Login() {
             />
           </div>
 
-          <button type="submit" className="btn-submit" disabled={submitting}>
+          <button
+            type="submit"
+            className="btn btn--primary btn--block"
+            disabled={submitting}
+          >
             {submitting ? "Ingresando..." : "Ingresar"}
           </button>
 
@@ -133,6 +192,11 @@ function Login() {
             </p>
           )}
         </form>
+
+        <p className="auth-footer">
+          <Link to="/">Volver al inicio</Link> ·{" "}
+          <Link to="/contacto">¿Necesitas ayuda? Contáctanos</Link>
+        </p>
       </div>
     </div>
   );

@@ -22,15 +22,15 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="page-content">
-          <div className="alert-error" role="alert">
-            <p>
-              Ocurrió un error inesperado al mostrar la aplicación. Recargue la
-              página para intentarlo nuevamente.
+        <div className="container route-fallback-container">
+          <div className="state state--error" role="alert">
+            <p className="state__title">
+              Ocurrió un error inesperado al mostrar la aplicación
             </p>
+            <p>Recargue la página para intentarlo nuevamente.</p>
             <button
               type="button"
-              className="btn-submit"
+              className="btn btn--primary"
               onClick={() => window.location.reload()}
             >
               Recargar página

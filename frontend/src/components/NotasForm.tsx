@@ -1,6 +1,13 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { MATERIAS } from "../constants";
 import type { Estudiante, Nota, NotaPayload } from "../types";
+import Icon from "./Icon";
 import "../style/Form.css";
 
 interface NotasFormProps {
@@ -75,6 +82,16 @@ function NotasForm({
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [failedSubmitCount, setFailedSubmitCount] = useState(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  const hasErrors = Object.values(errors).some(Boolean);
+
+  useEffect(() => {
+    if (failedSubmitCount > 0) {
+      summaryRef.current?.focus();
+    }
+  }, [failedSubmitCount]);
 
   const materias =
     notaEditar && !MATERIAS.includes(notaEditar.materia)
@@ -101,7 +118,10 @@ function NotasForm({
 
     const validationErrors = validateForm(formData);
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+    if (Object.keys(validationErrors).length > 0) {
+      setFailedSubmitCount((count) => count + 1);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -122,8 +142,13 @@ function NotasForm({
       className="form"
       onSubmit={(event) => void handleSubmit(event)}
       noValidate
+      aria-busy={submitting}
     >
-      <h2>{notaEditar ? "Editar Nota" : "Nueva Nota"}</h2>
+      <h2>{notaEditar ? "Editar nota" : "Nueva nota"}</h2>
+      <p className="form-legend">
+        Los campos marcados con <span aria-hidden="true">*</span> son
+        obligatorios.
+      </p>
 
       {estudiantes.length === 0 && (
         <p id="nota-sin-estudiantes" className="form-hint">
@@ -132,8 +157,27 @@ function NotasForm({
         </p>
       )}
 
+      {hasErrors && (
+        <div
+          ref={summaryRef}
+          className="alert alert--error form-error-summary"
+          role="alert"
+          tabIndex={-1}
+        >
+          <Icon name="alertCircle" size={20} />
+          <div className="alert__body">
+            <p>Revise los campos marcados antes de continuar.</p>
+          </div>
+        </div>
+      )}
+
       <div className="form-field">
-        <label htmlFor="nota-estudiante">Estudiante</label>
+        <label htmlFor="nota-estudiante">
+          Estudiante{" "}
+          <span className="required-mark" aria-hidden="true">
+            *
+          </span>
+        </label>
         <select
           id="nota-estudiante"
           name="estudianteId"
@@ -158,14 +202,19 @@ function NotasForm({
           ))}
         </select>
         {errors.estudianteId && (
-          <p id="nota-estudiante-error" className="field-error" role="alert">
+          <p id="nota-estudiante-error" className="field-error">
             {errors.estudianteId}
           </p>
         )}
       </div>
 
       <div className="form-field">
-        <label htmlFor="nota-materia">Materia</label>
+        <label htmlFor="nota-materia">
+          Materia{" "}
+          <span className="required-mark" aria-hidden="true">
+            *
+          </span>
+        </label>
         <select
           id="nota-materia"
           name="materia"
@@ -183,18 +232,24 @@ function NotasForm({
           ))}
         </select>
         {errors.materia && (
-          <p id="nota-materia-error" className="field-error" role="alert">
+          <p id="nota-materia-error" className="field-error">
             {errors.materia}
           </p>
         )}
       </div>
 
       <div className="form-field">
-        <label htmlFor="nota-calificacion">Calificación (0-100)</label>
+        <label htmlFor="nota-calificacion">
+          Calificación (0-100){" "}
+          <span className="required-mark" aria-hidden="true">
+            *
+          </span>
+        </label>
         <input
           id="nota-calificacion"
           type="number"
           name="calificacion"
+          inputMode="decimal"
           value={formData.calificacion}
           onChange={handleChange}
           min="0"
@@ -202,12 +257,17 @@ function NotasForm({
           step="0.01"
           aria-invalid={errors.calificacion ? true : undefined}
           aria-describedby={
-            errors.calificacion ? "nota-calificacion-error" : undefined
+            errors.calificacion
+              ? "nota-calificacion-error"
+              : "nota-calificacion-hint"
           }
           required
         />
+        <p id="nota-calificacion-hint" className="field-hint">
+          Ingrese un valor numérico entre 0 y 100.
+        </p>
         {errors.calificacion && (
-          <p id="nota-calificacion-error" className="field-error" role="alert">
+          <p id="nota-calificacion-error" className="field-error">
             {errors.calificacion}
           </p>
         )}
@@ -216,15 +276,19 @@ function NotasForm({
       <div className="form-actions">
         <button
           type="submit"
-          className="btn-submit"
+          className="btn btn--primary"
           disabled={submitting || estudiantes.length === 0}
         >
-          {submitting ? "Guardando..." : notaEditar ? "Actualizar" : "Crear"}
+          {submitting
+            ? "Guardando..."
+            : notaEditar
+              ? "Actualizar nota"
+              : "Crear nota"}
         </button>
         {notaEditar && onCancel && (
           <button
             type="button"
-            className="btn-secondary"
+            className="btn btn--secondary"
             onClick={onCancel}
             disabled={submitting}
           >
