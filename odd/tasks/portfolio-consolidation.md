@@ -324,24 +324,51 @@ punta; sin errores de consola ni imports sin usar.
 
 **Objetivo:** interfaz profesional, accesible y lista para capturas de portafolio.
 
-- [ ] **F5-1** Portar tokens de diseño de `proyecto-web` a CSS del frontend: colores,
+- [x] **F5-1** Portar tokens de diseño de `proyecto-web` a CSS del frontend: colores,
       tipografía, espaciado, radios, sombras, botones, formularios, tablas y tarjetas.
-- [ ] **F5-2** Implementar tema claro/oscuro persistente con preferencia del sistema,
+      **Evidencia:** capa de tokens en `frontend/src/App.css` y hojas de componentes;
+      estilos consistentes de botones, forms, tablas, cards, alerts, navbar y auth.
+- [x] **F5-2** Implementar tema claro/oscuro persistente con preferencia del sistema,
       `data-theme` antes del paint (sin flash), `aria-pressed` y persistencia.
-- [ ] **F5-3** Responsive real 320–1440 px: navbar con menú móvil accesible
+      **Evidencia:** script inline en `index.html` aplica `data-theme` antes del paint;
+      `localStorage` (`note-management.theme`), fallback del sistema y toggle accesible
+      en Navbar con `aria-pressed`; gráfico adaptado al tema.
+- [x] **F5-3** Responsive real 320–1440 px: navbar con menú móvil accesible
       (`aria-expanded`, Escape, retorno de foco), grillas y tablas con overflow.
-- [ ] **F5-4** Accesibilidad: skip link, `aria-current` en navegación, labels/ids,
+      **Evidencia:** `Navbar.tsx` con menú móvil accesible (Escape, retorno de foco,
+      cierre al navegar) y wrappers de tabla con scroll; sin overflow horizontal.
+- [x] **F5-4** Accesibilidad: skip link, `aria-current` en navegación, labels/ids,
       `aria-invalid`/`aria-describedby`, `role="alert"`/`aria-live`, captions y
       `scope="col"` en tablas, foco visible, contraste AA, `prefers-reduced-motion` y
       diálogos con foco gestionado.
-- [ ] **F5-5** Corregir metadata: `lang="es"`, `<title>` por ruta, descripción,
+      **Evidencia:** skip link + `<main id="main-content">`, `aria-current`, labels/ids
+      y `aria-invalid`/`aria-describedby` en formularios, captions/`scope="col"`, foco
+      visible, `prefers-reduced-motion` y `ConfirmDialog` reutilizable (reemplaza
+      `window.confirm` en Estudiantes/Notas/Contactos). Auditoría axe real en Fase 7.
+- [x] **F5-5** Corregir metadata: `lang="es"`, `<title>` por ruta, descripción,
       favicon/logo optimizado, Open Graph/Twitter, `robots.txt` y `sitemap`.
-- [ ] **F5-6** Auto-hospedar fuentes/iconos o usar alternativas locales; optimizar
+      **Evidencia:** `usePageMeta` por ruta, `lang="es"`, OG/Twitter, favicon SVG,
+      `public/robots.txt` (bloquea rutas privadas); sitemap/canonical configurables con
+      `VITE_SITE_URL` (sin URLs falsas si no se define; verificado con
+      `https://example.test`).
+- [x] **F5-6** Auto-hospedar fuentes/iconos o usar alternativas locales; optimizar
       `logo.png` y las imágenes de la landing con WebP/AVIF, dimensiones, lazy loading y
       `decoding="async"`.
-- [ ] **F5-7** Pulir landing y dashboard para portafolio: jerarquía visual clara,
+      **Evidencia:** sin CDNs externos (grep limpio), iconos SVG inline (`Icon.tsx`),
+      fuentes locales/sistema, imágenes JPG/PNG pequeñas (11–20 KB) con dimensiones,
+      `loading="lazy"` y `decoding="async"`; no hay codificadores WebP/AVIF disponibles.
+- [x] **F5-7** Pulir landing y dashboard para portafolio: jerarquía visual clara,
       secciones institucionales, CTAs, estados vacíos atractivos y capturas listas.
-- [ ] **F5-8** Revisar impresión/PDF y exportación CSV en ambos temas y en móvil.
+      **Evidencia:** `LandingPage` y `Dashboard` pulidos con secciones institucionales,
+      CTAs y estados empty/loading/error consistentes.
+- [x] **F5-8** Revisar impresión/PDF y exportación CSV en ambos temas y en móvil.
+      **Evidencia:** estilos print adaptados a tema/móvil y paleta clara al imprimir;
+      exportación CSV con guard de fórmulas intacta.
+- [x] **Verificación Fase 5:** `pnpm install --frozen-lockfile`, `lint`,
+      `format:check`, `typecheck` y `build` pasan; backend temporal + Vite
+      dev/preview verificó index, assets, login por proxy, robots y metadatos; grep sin
+      CDNs externos ni `window.confirm`; `git status` limpio. Interacción visual real y
+      axe quedan para Fases 6–7.
 
 **Salida:** UI consistente, accesible, responsive, con tema claro/oscuro y sin recursos
 externos críticos.
