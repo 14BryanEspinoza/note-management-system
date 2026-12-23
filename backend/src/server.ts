@@ -2,6 +2,10 @@ import app from "./app";
 import { env } from "./config/env";
 import initDatabase from "./config/initDatabase";
 import sequelize from "./config/database";
+import {
+  removeExpiredSessions,
+  startSessionCleanup,
+} from "./services/sessionService";
 import { getErrorMessage } from "./utils/errors";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -9,6 +13,8 @@ const SHUTDOWN_TIMEOUT_MS = 10_000;
 const startServer = async (): Promise<void> => {
   await initDatabase();
   await sequelize.authenticate();
+  await removeExpiredSessions();
+  const stopSessionCleanup = startSessionCleanup();
 
   const server = app.listen(env.port, () => {
     console.log(`✅ Servidor corriendo en puerto ${env.port}`);
@@ -19,6 +25,7 @@ const startServer = async (): Promise<void> => {
   const shutdown = (signal: string): void => {
     if (shuttingDown) return;
     shuttingDown = true;
+    stopSessionCleanup();
     console.log(`🛑 Señal ${signal} recibida; cerrando servidor...`);
 
     const forceExitTimer = setTimeout(() => {
