@@ -118,26 +118,51 @@ repo remoto inicializado.
 
 **Objetivo:** tener comandos y estándares uniformes antes de tocar funcionalidad.
 
-- [ ] **F1-1** Crear `package.json` raíz con workspaces según D2 y scripts:
+- [x] **F1-1** Crear `package.json` raíz con workspaces según D2 y scripts:
       `dev`, `dev:frontend`, `dev:backend`, `build`, `start`, `seed`, `test`,
       `test:coverage`, `lint`, `format`, `format:check`, `typecheck` (si D1),
       `smoke` y `check`.
-- [ ] **F1-2** Fijar Node LTS compatible con Vite 8 (`.nvmrc`, `engines` y README).
-- [ ] **F1-3** Configurar ESLint flat config (frontend con hooks/react-refresh y
+      **Evidencia:** `package.json` raíz con `pnpm -r`; `seed` y `smoke` son
+      placeholders explícitos para F3-6 y F6-3; `pnpm-workspace.yaml` incluye
+      `backend` y `frontend`.
+- [x] **F1-2** Fijar Node LTS compatible con Vite 8 (`.nvmrc`, `engines` y README).
+      **Evidencia:** `.nvmrc` = `22`; `engines.node >=20.19.0`, `pnpm >=12`;
+      README actualizado.
+- [x] **F1-3** Configurar ESLint flat config (frontend con hooks/react-refresh y
       `jsx-a11y`; backend con reglas Node), Prettier, `.editorconfig` y `.prettierignore`.
-- [ ] **F1-4** Configurar TypeScript según D1 (tsconfig frontend/backend, scripts de
+      **Evidencia:** ESLint/TS flat configs en `frontend/eslint.config.js` y
+      `backend/eslint.config.mjs`; Prettier raíz; `.editorconfig`; `.prettierignore`.
+- [x] **F1-4** Configurar TypeScript según D1 (tsconfig frontend/backend, scripts de
       typecheck y build).
-- [ ] **F1-5** Configurar Vite: proxy `/api` al backend en desarrollo,
+      **Evidencia:** frontend y backend migrados a TS (`tsconfig` propios, `tsx` en dev,
+      `tsc` en build); `typescript@5.9.3` por compatibilidad con `typescript-eslint`.
+- [x] **F1-5** Configurar Vite: proxy `/api` al backend en desarrollo,
       `VITE_API_URL`, build con sourcemaps, assets y variables de entorno.
-- [ ] **F1-6** Crear `.env.example` de frontend y backend sin secretos; documentar
+      **Evidencia:** `frontend/vite.config.ts` con proxy a `http://localhost:5000`,
+      `VITE_API_URL` con fallback `/api` y sourcemaps.
+- [x] **F1-6** Crear `.env.example` de frontend y backend sin secretos; documentar
       variables reales (PORT, `DATABASE_PATH`, `NODE_ENV`, CORS, sesión/admin).
-- [ ] **F1-7** Agregar configuración base de Vitest y workflow inicial de GitHub Actions
+      **Evidencia:** `backend/.env.example` y `frontend/.env.example`; las variables de
+      auth/CORS/seed se completan en Fases 2–3.
+- [x] **F1-7** Agregar configuración base de Vitest y workflow inicial de GitHub Actions
       con lint, format:check, typecheck y build.
-- [ ] **F1-8** Corregir errores base de lint/imports/hooks y el bug de etiquetas del
+      **Evidencia:** `backend/vitest.config.mts` y `frontend/vitest.config.ts`; job
+      `validate` en `.github/workflows/ci.yml` (Node 22, pnpm frozen, lint, format,
+      typecheck, build).
+- [x] **F1-8** Corregir errores base de lint/imports/hooks y el bug de etiquetas del
       gráfico de reportes.
+      **Evidencia:** eliminados imports sin usar (`React`, `Bar`, `Op`), corregidos
+      hooks/effects y labels del gráfico (`e.nombre`); `index.html` con `lang="es"`,
+      title/description y favicon mínima.
+- [x] **Verificación Fase 1:** `pnpm install --frozen-lockfile`, `pnpm lint`,
+      `pnpm format:check`, `pnpm typecheck`, `pnpm build` y `pnpm start` +
+      `GET /api/health` (HTTP 200) pasan en `feat/phase-1-tooling`. La verificación
+      independiente delegada no pudo completarse por límite del proveedor; se ejecutó
+      verificación del orquestador y se corrigió un cambio accidental en `main.tsx`
+      antes de mergear.
 
-**Salida:** `lint`, `format:check`, `typecheck` (si aplica) y `build` pasan sin errores;
-scripts raíz documentados.
+**Salida:** `lint`, `format:check`, `typecheck` y `build` pasan sin errores; scripts
+raíz documentados y CI inicial creado.
 
 ### Fase 2 — Backend: arquitectura, modelo de datos y validación base
 
