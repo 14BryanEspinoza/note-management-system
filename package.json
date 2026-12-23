@@ -1,0 +1,31 @@
+{
+  "name": "note-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Academic management system (React + Vite + Express + Sequelize + SQLite)",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=20.19.0",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present run dev",
+    "dev:frontend": "pnpm --filter frontend run dev",
+    "dev:backend": "pnpm --filter backend run dev",
+    "build": "pnpm --filter backend run build && pnpm --filter frontend run build",
+    "start": "pnpm --filter backend run start",
+    "seed": "node -e \"console.log('Seed is not implemented yet. Planned for Phase 3 (F3-6).')\"",
+    "test": "pnpm -r --if-present run test",
+    "test:coverage": "pnpm -r --if-present run test:coverage",
+    "lint": "pnpm -r --if-present run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "smoke": "node -e \"console.log('Smoke tests are not implemented yet. Planned for Phase 6 (F6-3).')\"",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
