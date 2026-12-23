@@ -1,3 +1,26 @@
+export interface Usuario {
+  id: number;
+  nombre: string;
+  usuario: string;
+}
+
+export interface LoginPayload {
+  usuario: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  usuario: Usuario;
+}
+
+export interface SesionActual {
+  usuario: Usuario;
+  sesion: {
+    expiraAt: string;
+  };
+}
+
 export interface Estudiante {
   id: number;
   nombre: string;
@@ -45,6 +68,25 @@ export interface ReporteGeneralItem {
   cantidadNotas: number;
 }
 
+export interface ReporteEstudiante {
+  estudiante: {
+    id: number;
+    nombre: string;
+    numeroIdentificacion: string;
+    anio: number;
+    trimestre: number;
+    correo?: string | null;
+  };
+  promedio: number;
+  totalNotas: number;
+  notas: Array<{
+    id: number;
+    materia: string;
+    calificacion: number;
+    fecha: string;
+  }>;
+}
+
 export interface Estadisticas {
   totalEstudiantes: number;
   totalNotas: number;
@@ -52,4 +94,21 @@ export interface Estadisticas {
   mejorCalificacion: number;
   peorCalificacion: number;
   estudiantesPorDebajo60: number;
+}
+
+export interface Contacto {
+  id: number;
+  nombre: string;
+  correo: string;
+  asunto: string;
+  mensaje: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ContactoPayload {
+  nombre: string;
+  correo: string;
+  asunto: string;
+  mensaje: string;
 }
