@@ -224,23 +224,47 @@ determinista; `GET /api/health` verifica la DB.
 
 **Objetivo:** portar las funcionalidades de `proyecto-web` y cerrar brechas críticas.
 
-- [ ] **F3-1** Portar auth: `Usuario` con scrypt + `timingSafeEqual`, `Sesion` con token
+- [x] **F3-1** Portar auth: `Usuario` con scrypt + `timingSafeEqual`, `Sesion` con token
       aleatorio y expiración de 8 h (`SESSION_HOURS`), `authMiddleware`,
       `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/sesion`.
-- [ ] **F3-2** Endurecer auth: rate limiting en login, limpieza periódica de sesiones
+      **Evidencia:** `authController.ts`, `authRoutes.ts`, `authMiddleware.ts`,
+      `sessionService.ts`; login devuelve token de 64 hex y usuario seguro; logout y
+      `GET /api/auth/sesion` funcionan; sesión expirada devuelve 401 y se elimina.
+- [x] **F3-2** Endurecer auth: rate limiting en login, limpieza periódica de sesiones
       expiradas, credenciales admin solo desde entorno/seed, sin `admin123` en
       producción, mensajes de error que no filtren detalles.
-- [ ] **F3-3** Portar contactos: `POST /api/contactos` público con validación;
+      **Evidencia:** rate limit de login responde 429 en español; limpieza de
+      sesiones expiradas; seed de producción falla si faltan `ADMIN_USER`/`ADMIN_PASSWORD`;
+      fallback `admin/admin123` solo en desarrollo; `ADMIN_NAME` y aliases legacy
+      `SEED_ADMIN_*` soportados.
+- [x] **F3-3** Portar contactos: `POST /api/contactos` público con validación;
       `GET`/`DELETE` protegidos por auth; el modelo incluye cuerpo del mensaje.
-- [ ] **F3-4** Proteger rutas de estudiantes, notas, reportes y administración de
+      **Evidencia:** `contactosController.ts`/`contactosRoutes.ts`; POST público 201
+      solo devuelve mensaje; GET/DELETE requieren token; GET devuelve `mensaje`;
+      DELETE 200/404/400 según caso; rate limit opcional en POST público.
+- [x] **F3-4** Proteger rutas de estudiantes, notas, reportes y administración de
       contactos con `authMiddleware`; mantener `/api/health` y login públicos.
-- [ ] **F3-5** Portar reportes: general, estadísticas y detalle por estudiante con
+      **Evidencia:** `/api/estudiantes`, `/api/notas` y `/api/reportes` montadas con
+      auth; `/api/health` y `/api/auth/login` públicos; sin token responde 401 JSON.
+- [x] **F3-5** Portar reportes: general, estadísticas y detalle por estudiante con
       contrato JSON estable para el frontend (incluyendo `anio`/`trimestre`).
-- [ ] **F3-6** Portar y endurecer seed: determinista, idempotente, `--force` explícito,
+      **Evidencia:** reportes verificados con token y campos `anio`/`trimestre`.
+- [x] **F3-6** Portar y endurecer seed: determinista, idempotente, `--force` explícito,
       datos de ejemplo realistas y admin desde entorno; documentar `mostrar-datos` si
       se conserva.
-- [ ] **F3-7** Seguridad HTTP: `helmet`/headers, CORS allowlist, límites de body y
+      **Evidencia:** `backend/src/scripts/seed.ts` + script raíz `pnpm seed`; con
+      `--force` crea admin + 5 estudiantes + 15 notas; segunda ejecución sin `--force`
+      reporta `0 new` y no duplica; README documenta uso.
+- [x] **F3-7** Seguridad HTTP: `helmet`/headers, CORS allowlist, límites de body y
       rate limit; revisar que no se sirvan archivos internos desde Express.
+      **Evidencia:** Helmet activo (CSP y headers de seguridad), CORS allowlist por
+      `CORS_ORIGIN` (allowed origin presente, disallowed ausente, preflight 204),
+      `X-Powered-By` ausente, body limit heredado y rate limits activos.
+- [x] **Verificación Fase 3:** `pnpm install --frozen-lockfile`, `lint`,
+      `format:check`, `typecheck`, `build` y smoke completo con SQLite temporal pasan
+      (health, 401 sin token, login/logout/sesión expirada, contactos, reportes,
+      headers y graceful shutdown). Verificación independiente no disponible por límite
+      del proveedor; ejecutada por el orquestador.
 
 **Salida:** login/sesión, contactos, reportes y CRUD protegidos; seed reproducible; sin
 exposición de DB, `.env`, hashes ni sesiones.
