@@ -1,81 +1,55 @@
 import type { Request, Response } from "express";
 import Nota from "../models/Nota";
 import Estudiante from "../models/Estudiante";
-import { getErrorMessage } from "../utils/errors";
-import { getParam } from "../utils/params";
-
-interface NotaInput {
-  estudianteId: number;
-  materia: string;
-  calificacion: number;
-}
+import { AppError } from "../utils/errors";
+import { parseIdParam, parseInput } from "../utils/validation";
+import { createNotaSchema, updateNotaSchema } from "../validation/notas";
 
 // Get all grades
 export const getAll = async (_req: Request, res: Response) => {
-  try {
-    const notas = await Nota.findAll({ include: Estudiante });
-    res.json(notas);
-  } catch (error) {
-    res.status(500).json({ error: getErrorMessage(error) });
-  }
+  const notas = await Nota.findAll({ include: Estudiante });
+  res.json(notas);
 };
 
 // Get grades for a student
 export const getByEstudiante = async (req: Request, res: Response) => {
-  try {
-    const notas = await Nota.findAll({
-      where: { estudianteId: Number(getParam(req.params.id)) },
-      include: Estudiante,
-    });
-    res.json(notas);
-  } catch (error) {
-    res.status(500).json({ error: getErrorMessage(error) });
-  }
+  const estudianteId = parseIdParam(req.params);
+  const notas = await Nota.findAll({
+    where: { estudianteId },
+    include: Estudiante,
+  });
+  res.json(notas);
 };
 
 // Create a grade
 export const create = async (req: Request, res: Response) => {
-  try {
-    const { estudianteId, materia, calificacion } = req.body as NotaInput;
-    const nota = await Nota.create({
-      estudianteId,
-      materia,
-      calificacion,
-    });
-    res.status(201).json(nota);
-  } catch (error) {
-    res.status(400).json({ error: getErrorMessage(error) });
-  }
+  const input = parseInput(createNotaSchema, req.body);
+  const nota = await Nota.create(input);
+  res.status(201).json(nota);
 };
 
 // Update a grade
 export const update = async (req: Request, res: Response) => {
-  try {
-    const nota = await Nota.findByPk(getParam(req.params.id));
-    if (!nota) {
-      res.status(404).json({ error: "Nota no encontrada" });
-      return;
-    }
+  const id = parseIdParam(req.params);
+  const input = parseInput(updateNotaSchema, req.body);
 
-    await nota.update(req.body as Partial<NotaInput>);
-    res.json(nota);
-  } catch (error) {
-    res.status(400).json({ error: getErrorMessage(error) });
+  const nota = await Nota.findByPk(id);
+  if (!nota) {
+    throw new AppError(404, "Nota no encontrada");
   }
+
+  await nota.update(input);
+  res.json(nota);
 };
 
 // Delete a grade
 export const remove = async (req: Request, res: Response) => {
-  try {
-    const nota = await Nota.findByPk(getParam(req.params.id));
-    if (!nota) {
-      res.status(404).json({ error: "Nota no encontrada" });
-      return;
-    }
-
-    await nota.destroy();
-    res.json({ message: "Nota eliminada correctamente" });
-  } catch (error) {
-    res.status(500).json({ error: getErrorMessage(error) });
+  const id = parseIdParam(req.params);
+  const nota = await Nota.findByPk(id);
+  if (!nota) {
+    throw new AppError(404, "Nota no encontrada");
   }
+
+  await nota.destroy();
+  res.json({ message: "Nota eliminada correctamente" });
 };

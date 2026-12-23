@@ -34,6 +34,7 @@ Nota.init(
         key: "id",
       },
       onDelete: "CASCADE",
+      onUpdate: "CASCADE",
     },
     materia: {
       type: DataTypes.STRING(100),
@@ -43,8 +44,8 @@ Nota.init(
       type: DataTypes.DECIMAL(5, 2),
       allowNull: false,
       validate: {
-        min: 0,
-        max: 100,
+        min: { args: [0], msg: "La calificación debe estar entre 0 y 100" },
+        max: { args: [100], msg: "La calificación debe estar entre 0 y 100" },
       },
     },
     createdAt: {
@@ -60,6 +61,7 @@ Nota.init(
     sequelize,
     timestamps: true,
     tableName: "Notas",
+    indexes: [{ fields: ["estudianteId"] }],
   },
 );
 

@@ -15,6 +15,7 @@
     "dev:backend": "pnpm --filter backend run dev",
     "build": "pnpm --filter backend run build && pnpm --filter frontend run build",
     "start": "pnpm --filter backend run start",
+    "migrate:grado": "pnpm --filter backend run migrate:grado",
     "seed": "node -e \"console.log('Seed is not implemented yet. Planned for Phase 3 (F3-6).')\"",
     "test": "pnpm -r --if-present run test",
     "test:coverage": "pnpm -r --if-present run test:coverage",

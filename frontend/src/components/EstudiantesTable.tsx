@@ -20,7 +20,8 @@ function EstudiantesTable({
           <th>Nombre</th>
           <th>Apellido</th>
           <th>Identificación</th>
-          <th>Grado</th>
+          <th>Año</th>
+          <th>Trimestre</th>
           <th>Correo</th>
           <th>Acciones</th>
         </tr>
@@ -32,7 +33,8 @@ function EstudiantesTable({
             <td>{est.nombre}</td>
             <td>{est.apellido}</td>
             <td>{est.numeroIdentificacion}</td>
-            <td>{est.grado}</td>
+            <td>{est.anio}</td>
+            <td>{est.trimestre}</td>
             <td>{est.correo}</td>
             <td>
               <button className="btn-edit" onClick={() => onEdit(est)}>

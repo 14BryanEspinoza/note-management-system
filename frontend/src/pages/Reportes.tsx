@@ -99,7 +99,8 @@ function Reportes() {
             <tr>
               <th>Estudiante</th>
               <th>Identificación</th>
-              <th>Grado</th>
+              <th>Año</th>
+              <th>Trimestre</th>
               <th>Promedio</th>
               <th>Cantidad de Notas</th>
               <th>Estado</th>
@@ -110,7 +111,8 @@ function Reportes() {
               <tr key={est.id}>
                 <td>{est.nombre}</td>
                 <td>{est.numeroIdentificacion}</td>
-                <td>{est.grado}</td>
+                <td>{est.anio}</td>
+                <td>{est.trimestre}</td>
                 <td>
                   <strong>{est.promedio}</strong>
                 </td>
