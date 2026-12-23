@@ -34,12 +34,15 @@ const envSchema = z.object({
     .string()
     .trim()
     .min(1, { error: "CORS_ORIGIN no puede estar vacío" })
-    .default("*"),
+    .default("http://localhost:5173"),
   SESSION_HOURS: z.coerce
     .number({ error: "SESSION_HOURS debe ser un número positivo" })
     .positive({ error: "SESSION_HOURS debe ser un número positivo" })
     .max(168, { error: "SESSION_HOURS no puede ser mayor que 168 horas" })
     .default(8),
+  ADMIN_NAME: optionalNonEmptyString,
+  ADMIN_USER: optionalNonEmptyString,
+  ADMIN_PASSWORD: optionalNonEmptyString,
   SEED_ADMIN_NOMBRE: optionalNonEmptyString,
   SEED_ADMIN_USUARIO: optionalNonEmptyString,
   SEED_ADMIN_PASSWORD: optionalNonEmptyString,
@@ -51,6 +54,9 @@ const parsedEnv = envSchema.safeParse({
   DATABASE_PATH: process.env.DATABASE_PATH,
   CORS_ORIGIN: process.env.CORS_ORIGIN,
   SESSION_HOURS: process.env.SESSION_HOURS,
+  ADMIN_NAME: process.env.ADMIN_NAME,
+  ADMIN_USER: process.env.ADMIN_USER,
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
   SEED_ADMIN_NOMBRE: process.env.SEED_ADMIN_NOMBRE,
   SEED_ADMIN_USUARIO: process.env.SEED_ADMIN_USUARIO,
   SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD,
@@ -74,6 +80,12 @@ const corsOrigins = rawEnv.CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())
   .filter((origin) => origin.length > 0);
 
+if (rawEnv.NODE_ENV === "production" && corsOrigins.includes("*")) {
+  throw new Error(
+    "Configuración de entorno inválida: CORS_ORIGIN no puede ser '*' en producción",
+  );
+}
+
 export const env = Object.freeze({
   nodeEnv: rawEnv.NODE_ENV,
   isProduction: rawEnv.NODE_ENV === "production",
@@ -84,9 +96,9 @@ export const env = Object.freeze({
   corsOrigins: Object.freeze(corsOrigins.length > 0 ? corsOrigins : ["*"]),
   sessionHours: rawEnv.SESSION_HOURS,
   seedAdmin: Object.freeze({
-    nombre: rawEnv.SEED_ADMIN_NOMBRE,
-    usuario: rawEnv.SEED_ADMIN_USUARIO,
-    password: rawEnv.SEED_ADMIN_PASSWORD,
+    nombre: rawEnv.ADMIN_NAME ?? rawEnv.SEED_ADMIN_NOMBRE,
+    usuario: rawEnv.ADMIN_USER ?? rawEnv.SEED_ADMIN_USUARIO,
+    password: rawEnv.ADMIN_PASSWORD ?? rawEnv.SEED_ADMIN_PASSWORD,
   }),
 });
 

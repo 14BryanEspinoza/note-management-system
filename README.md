@@ -61,7 +61,7 @@ pnpm dev:frontend
 | `pnpm test`          | Ejecuta Vitest (sin tests todavía; ver Fase 6)          |
 | `pnpm test:coverage` | Ejecuta Vitest con cobertura                            |
 | `pnpm migrate:grado` | Migra una base antigua con `grado` a `anio`/`trimestre` |
-| `pnpm seed`          | Placeholder; el seed se implementa en Fase 3            |
+| `pnpm seed`          | Carga datos demo deterministas (admin desde entorno)    |
 | `pnpm smoke`         | Placeholder; el smoke E2E se implementa en Fase 6       |
 
 ## Estructura
@@ -73,10 +73,12 @@ pnpm dev:frontend
 ## Base de datos y migración de `grado`
 
 El backend valida las variables de entorno (`PORT`, `NODE_ENV`, `DATABASE_PATH`,
-`CORS_ORIGIN` y `SESSION_HOURS`) al arrancar. `DATABASE_PATH` puede ser absoluta o
-relativa al directorio `backend/`; la carpeta se crea si no existe. El arranque
-ejecuta `sequelize.sync()` sin `force` ni `alter`, por lo que es no destructivo y
-mantiene los datos existentes.
+`CORS_ORIGIN`, `SESSION_HOURS`, `ADMIN_USER`, `ADMIN_PASSWORD` y `ADMIN_NAME`) al
+arrancar. `DATABASE_PATH` puede ser absoluta o relativa al directorio `backend/`; la
+carpeta se crea si no existe. `CORS_ORIGIN` acepta orígenes separados por coma
+(por defecto `http://localhost:5173`); `*` solo se permite fuera de producción. El
+arranque ejecuta `sequelize.sync()` sin `force` ni `alter`, por lo que es no
+destructivo y mantiene los datos existentes.
 
 Si una base local anterior todavía tiene la columna `Estudiantes.grado`, el servidor
 no la modifica automáticamente. Detener el servidor y ejecutar una sola vez:
@@ -91,21 +93,58 @@ y deja una copia de la tabla original en `Estudiantes_grado_backup`. Si la base 
 no tiene datos que preservar, también se puede eliminar el archivo SQLite y dejar que
 el arranque cree el esquema canónico.
 
+## Seed de datos demo
+
+El seed es determinista e idempotente: crea 5 estudiantes con notas fijas y el usuario
+administrador configurado por entorno (`ADMIN_USER`, `ADMIN_PASSWORD`, `ADMIN_NAME`).
+Se puede ejecutar varias veces sin duplicar registros:
+
+```bash
+pnpm seed
+# Recrea las tablas y vuelve a cargar los datos demo (acción destructiva explícita)
+pnpm seed -- --force
+```
+
+En producción `ADMIN_USER` y `ADMIN_PASSWORD` son obligatorias para ejecutar el seed.
+En desarrollo, si no se definen, se usa el usuario `admin` con la contraseña
+`admin123` (solo para desarrollo local). Para usar una base temporal:
+
+```bash
+DATABASE_PATH=/tmp/note-management.sqlite pnpm seed -- --force
+```
+
+## Autenticación y seguridad
+
+- Las contraseñas se almacenan con `scrypt` y salt aleatorio; la verificación usa
+  `timingSafeEqual`.
+- `POST /api/auth/login` devuelve un token Bearer de 64 caracteres hexadecimales; la
+  sesión se guarda en SQLite con expiración configurable con `SESSION_HOURS` (8 h por
+  defecto). Los endpoints protegidos requieren `Authorization: Bearer <token>`.
+- El login tiene rate limit (10 intentos fallidos cada 15 minutos por IP) y los
+  mensajes de contacto público tienen su propio límite.
+- Se aplican headers de seguridad con `helmet`, CORS por lista blanca y límite de
+  cuerpo JSON de `100kb`. Las sesiones expiradas se limpian al iniciar, al iniciar
+  sesión y periódicamente.
+
 ## Endpoints API
 
-| Método | Endpoint                       | Descripción           |
-| ------ | ------------------------------ | --------------------- |
-| GET    | `/api/health`                  | Health check          |
-| GET    | `/api/estudiantes`             | Listar estudiantes    |
-| POST   | `/api/estudiantes`             | Crear estudiante      |
-| PUT    | `/api/estudiantes/:id`         | Actualizar estudiante |
-| DELETE | `/api/estudiantes/:id`         | Eliminar estudiante   |
-| GET    | `/api/notas`                   | Listar notas          |
-| POST   | `/api/notas`                   | Registrar nota        |
-| PUT    | `/api/notas/:id`               | Actualizar nota       |
-| DELETE | `/api/notas/:id`               | Eliminar nota         |
-| GET    | `/api/reportes/general`        | Reporte general       |
-| GET    | `/api/reportes/estadisticas`   | Estadísticas          |
-| GET    | `/api/reportes/estudiante/:id` | Reporte individual    |
-
-> En Fase 3 se agregan autenticación, contactos y protección de endpoints.
+| Método | Endpoint                       | Acceso  | Descripción           |
+| ------ | ------------------------------ | ------- | --------------------- |
+| GET    | `/api/health`                  | Público | Health check          |
+| POST   | `/api/auth/login`              | Público | Iniciar sesión        |
+| POST   | `/api/auth/logout`             | Sesión  | Cerrar sesión         |
+| GET    | `/api/auth/sesion`             | Sesión  | Usuario de la sesión  |
+| POST   | `/api/contactos`               | Público | Enviar mensaje        |
+| GET    | `/api/contactos`               | Sesión  | Listar mensajes       |
+| DELETE | `/api/contactos/:id`           | Sesión  | Eliminar mensaje      |
+| GET    | `/api/estudiantes`             | Sesión  | Listar estudiantes    |
+| POST   | `/api/estudiantes`             | Sesión  | Crear estudiante      |
+| PUT    | `/api/estudiantes/:id`         | Sesión  | Actualizar estudiante |
+| DELETE | `/api/estudiantes/:id`         | Sesión  | Eliminar estudiante   |
+| GET    | `/api/notas`                   | Sesión  | Listar notas          |
+| POST   | `/api/notas`                   | Sesión  | Registrar nota        |
+| PUT    | `/api/notas/:id`               | Sesión  | Actualizar nota       |
+| DELETE | `/api/notas/:id`               | Sesión  | Eliminar nota         |
+| GET    | `/api/reportes/general`        | Sesión  | Reporte general       |
+| GET    | `/api/reportes/estadisticas`   | Sesión  | Estadísticas          |
+| GET    | `/api/reportes/estudiante/:id` | Sesión  | Reporte individual    |

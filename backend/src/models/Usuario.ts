@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import {
   DataTypes,
   Model,
@@ -21,6 +22,27 @@ class Usuario extends Model<
   declare readonly createdAt: CreationOptional<Date>;
   declare readonly updatedAt: CreationOptional<Date>;
   declare Sesiones?: NonAttribute<Sesion[]>;
+
+  static generateSalt(): string {
+    return crypto.randomBytes(16).toString("hex");
+  }
+
+  static hashPassword(password: string, salt: string): string {
+    return crypto.scryptSync(password, salt, 64).toString("hex");
+  }
+
+  static verifyPassword(
+    password: string,
+    salt: string,
+    passwordHash: string,
+  ): boolean {
+    const candidate = Buffer.from(Usuario.hashPassword(password, salt), "hex");
+    const stored = Buffer.from(passwordHash, "hex");
+    if (candidate.length === 0 || candidate.length !== stored.length) {
+      return false;
+    }
+    return crypto.timingSafeEqual(candidate, stored);
+  }
 }
 
 Usuario.init(
