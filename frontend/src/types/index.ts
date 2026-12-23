@@ -3,7 +3,8 @@ export interface Estudiante {
   nombre: string;
   apellido: string;
   numeroIdentificacion: string;
-  grado: string;
+  anio: number;
+  trimestre: number;
   correo?: string | null;
   createdAt?: string;
   updatedAt?: string;
@@ -13,7 +14,8 @@ export interface EstudiantePayload {
   nombre: string;
   apellido: string;
   numeroIdentificacion: string;
-  grado: string;
+  anio: number;
+  trimestre: number;
   correo?: string;
 }
 
@@ -37,7 +39,8 @@ export interface ReporteGeneralItem {
   id: number;
   nombre: string;
   numeroIdentificacion: string;
-  grado: string;
+  anio: number;
+  trimestre: number;
   promedio: number;
   cantidadNotas: number;
 }

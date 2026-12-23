@@ -46,28 +46,50 @@ pnpm dev:frontend
 
 ## Scripts raíz
 
-| Script               | Descripción                                         |
-| -------------------- | --------------------------------------------------- |
-| `pnpm dev`           | Ejecuta backend y frontend en modo desarrollo       |
-| `pnpm dev:backend`   | Ejecuta solo el backend (`tsx watch`)               |
-| `pnpm dev:frontend`  | Ejecuta solo el frontend (Vite)                     |
-| `pnpm build`         | Compila backend (`tsc`) y frontend (`vite build`)   |
-| `pnpm start`         | Inicia el backend compilado (`node dist/server.js`) |
-| `pnpm lint`          | Ejecuta ESLint en todos los paquetes                |
-| `pnpm format`        | Formatea el código con Prettier                     |
-| `pnpm format:check`  | Verifica el formato sin escribir                    |
-| `pnpm typecheck`     | Verifica tipos de TypeScript en ambos paquetes      |
-| `pnpm check`         | Ejecuta format:check, lint, typecheck y build       |
-| `pnpm test`          | Ejecuta Vitest (sin tests todavía; ver Fase 6)      |
-| `pnpm test:coverage` | Ejecuta Vitest con cobertura                        |
-| `pnpm seed`          | Placeholder; el seed se implementa en Fase 3        |
-| `pnpm smoke`         | Placeholder; el smoke E2E se implementa en Fase 6   |
+| Script               | Descripción                                             |
+| -------------------- | ------------------------------------------------------- |
+| `pnpm dev`           | Ejecuta backend y frontend en modo desarrollo           |
+| `pnpm dev:backend`   | Ejecuta solo el backend (`tsx watch`)                   |
+| `pnpm dev:frontend`  | Ejecuta solo el frontend (Vite)                         |
+| `pnpm build`         | Compila backend (`tsc`) y frontend (`vite build`)       |
+| `pnpm start`         | Inicia el backend compilado (`node dist/server.js`)     |
+| `pnpm lint`          | Ejecuta ESLint en todos los paquetes                    |
+| `pnpm format`        | Formatea el código con Prettier                         |
+| `pnpm format:check`  | Verifica el formato sin escribir                        |
+| `pnpm typecheck`     | Verifica tipos de TypeScript en ambos paquetes          |
+| `pnpm check`         | Ejecuta format:check, lint, typecheck y build           |
+| `pnpm test`          | Ejecuta Vitest (sin tests todavía; ver Fase 6)          |
+| `pnpm test:coverage` | Ejecuta Vitest con cobertura                            |
+| `pnpm migrate:grado` | Migra una base antigua con `grado` a `anio`/`trimestre` |
+| `pnpm seed`          | Placeholder; el seed se implementa en Fase 3            |
+| `pnpm smoke`         | Placeholder; el smoke E2E se implementa en Fase 6       |
 
 ## Estructura
 
 - `backend/` — API REST con Express, Sequelize ORM y SQLite (TypeScript).
 - `frontend/` — Aplicación React con Vite, React Router, Axios y Chart.js (TypeScript).
 - `odd/tasks/` — Plan de trabajo y evidencia por fase.
+
+## Base de datos y migración de `grado`
+
+El backend valida las variables de entorno (`PORT`, `NODE_ENV`, `DATABASE_PATH`,
+`CORS_ORIGIN` y `SESSION_HOURS`) al arrancar. `DATABASE_PATH` puede ser absoluta o
+relativa al directorio `backend/`; la carpeta se crea si no existe. El arranque
+ejecuta `sequelize.sync()` sin `force` ni `alter`, por lo que es no destructivo y
+mantiene los datos existentes.
+
+Si una base local anterior todavía tiene la columna `Estudiantes.grado`, el servidor
+no la modifica automáticamente. Detener el servidor y ejecutar una sola vez:
+
+```bash
+pnpm migrate:grado
+```
+
+El script conserva las filas, mapea `grado` a `anio` (número entero 1–5 o `1` por
+defecto) y `trimestre` (`1` por defecto), reconstruye la tabla de forma transaccional
+y deja una copia de la tabla original en `Estudiantes_grado_backup`. Si la base local
+no tiene datos que preservar, también se puede eliminar el archivo SQLite y dejar que
+el arranque cree el esquema canónico.
 
 ## Endpoints API
 

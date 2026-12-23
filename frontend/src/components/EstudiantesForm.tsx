@@ -7,38 +7,58 @@ interface EstudiantesFormProps {
   estudianteEditar?: Estudiante | null;
 }
 
-const emptyForm: EstudiantePayload = {
+interface FormState {
+  nombre: string;
+  apellido: string;
+  numeroIdentificacion: string;
+  anio: string;
+  trimestre: string;
+  correo: string;
+}
+
+const emptyForm: FormState = {
   nombre: "",
   apellido: "",
   numeroIdentificacion: "",
-  grado: "",
+  anio: "1",
+  trimestre: "1",
   correo: "",
 };
 
-const toFormData = (estudiante?: Estudiante | null): EstudiantePayload =>
+const toFormData = (estudiante?: Estudiante | null): FormState =>
   estudiante
     ? {
         nombre: estudiante.nombre,
         apellido: estudiante.apellido,
         numeroIdentificacion: estudiante.numeroIdentificacion,
-        grado: estudiante.grado,
+        anio: String(estudiante.anio),
+        trimestre: String(estudiante.trimestre),
         correo: estudiante.correo ?? "",
       }
     : { ...emptyForm };
 
 function EstudiantesForm({ onSubmit, estudianteEditar }: EstudiantesFormProps) {
-  const [formData, setFormData] = useState<EstudiantePayload>(() =>
+  const [formData, setFormData] = useState<FormState>(() =>
     toFormData(estudianteEditar),
   );
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
     const { name, value } = e.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void onSubmit(formData);
+    void onSubmit({
+      nombre: formData.nombre,
+      apellido: formData.apellido,
+      numeroIdentificacion: formData.numeroIdentificacion,
+      anio: Number(formData.anio),
+      trimestre: Number(formData.trimestre),
+      correo: formData.correo,
+    });
     setFormData({ ...emptyForm });
   };
 
@@ -76,15 +96,33 @@ function EstudiantesForm({ onSubmit, estudianteEditar }: EstudiantesFormProps) {
         required
       />
 
-      <input
-        type="text"
-        name="grado"
-        placeholder="Grado"
-        aria-label="Grado"
-        value={formData.grado}
+      <select
+        name="anio"
+        aria-label="Año"
+        value={formData.anio}
         onChange={handleChange}
         required
-      />
+      >
+        {[1, 2, 3, 4, 5].map((value) => (
+          <option key={value} value={value}>
+            {value}
+          </option>
+        ))}
+      </select>
+
+      <select
+        name="trimestre"
+        aria-label="Trimestre"
+        value={formData.trimestre}
+        onChange={handleChange}
+        required
+      >
+        {[1, 2, 3].map((value) => (
+          <option key={value} value={value}>
+            {value}
+          </option>
+        ))}
+      </select>
 
       <input
         type="email"

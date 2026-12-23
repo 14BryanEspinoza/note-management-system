@@ -1,34 +1,60 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
+import app from "./app";
+import { env } from "./config/env";
 import initDatabase from "./config/initDatabase";
-import estudiantesRoutes from "./routes/estudiantesRoutes";
-import notasRoutes from "./routes/notasRoutes";
-import reportesRoutes from "./routes/reportesRoutes";
+import sequelize from "./config/database";
+import { getErrorMessage } from "./utils/errors";
 
-dotenv.config();
+const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-const app = express();
-const PORT = Number(process.env.PORT) || 5000;
+const startServer = async (): Promise<void> => {
+  await initDatabase();
+  await sequelize.authenticate();
 
-// Middlewares
-app.use(cors());
-app.use(express.json());
+  const server = app.listen(env.port, () => {
+    console.log(`✅ Servidor corriendo en puerto ${env.port}`);
+  });
 
-// Initialize database
-void initDatabase();
+  let shuttingDown = false;
 
-// Routes
-app.use("/api/estudiantes", estudiantesRoutes);
-app.use("/api/notas", notasRoutes);
-app.use("/api/reportes", reportesRoutes);
+  const shutdown = (signal: string): void => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`🛑 Señal ${signal} recibida; cerrando servidor...`);
 
-// Health check
-app.get("/api/health", (_req, res) => {
-  res.json({ status: "Backend funcionando correctamente" });
-});
+    const forceExitTimer = setTimeout(() => {
+      console.error("❌ Tiempo de cierre agotado; forzando salida");
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS);
+    forceExitTimer.unref();
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`✅ Servidor corriendo en puerto ${PORT}`);
+    server.close((closeError) => {
+      clearTimeout(forceExitTimer);
+      void (async () => {
+        try {
+          if (closeError) {
+            console.error(
+              "❌ Error al cerrar el servidor:",
+              getErrorMessage(closeError),
+            );
+          }
+          await sequelize.close();
+          process.exit(closeError ? 1 : 0);
+        } catch (error) {
+          console.error(
+            "❌ Error al cerrar la base de datos:",
+            getErrorMessage(error),
+          );
+          process.exit(1);
+        }
+      })();
+    });
+  };
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+};
+
+void startServer().catch((error) => {
+  console.error("❌ Error al iniciar el servidor:", getErrorMessage(error));
+  process.exit(1);
 });
