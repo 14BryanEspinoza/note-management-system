@@ -58,11 +58,31 @@ pnpm dev:frontend
 | `pnpm format:check`  | Verifica el formato sin escribir                        |
 | `pnpm typecheck`     | Verifica tipos de TypeScript en ambos paquetes          |
 | `pnpm check`         | Ejecuta format:check, lint, typecheck y build           |
-| `pnpm test`          | Ejecuta Vitest (sin tests todavía; ver Fase 6)          |
-| `pnpm test:coverage` | Ejecuta Vitest con cobertura                            |
+| `pnpm test`          | Ejecuta tests unitarios (Vitest) en ambos paquetes      |
+| `pnpm test:coverage` | Ejecuta tests con cobertura y exige umbrales            |
+| `pnpm smoke`         | Ejecuta el smoke E2E con Playwright y axe-core          |
 | `pnpm migrate:grado` | Migra una base antigua con `grado` a `anio`/`trimestre` |
 | `pnpm seed`          | Carga datos demo deterministas (admin desde entorno)    |
-| `pnpm smoke`         | Placeholder; el smoke E2E se implementa en Fase 6       |
+
+## Pruebas
+
+- Backend: Vitest + Supertest contra una SQLite temporal por archivo de test, con
+  `NODE_ENV=test` y `DATABASE_PATH` aislado. Cubre auth/sesiones, rate limits,
+  estudiantes, notas, contactos, reportes, seed y manejo de errores.
+- Frontend: Vitest + React Testing Library con API mockeada. Cubre auth, rutas
+  protegidas, interceptor 401, formularios, tablas, CSV, tema y páginas.
+- Cobertura (v8): backend y frontend exigen al menos 85 % de líneas/funciones/
+  statements y 80 % de ramas. Los reportes se generan en `backend/coverage` y
+  `frontend/coverage`; CI los publica como artefactos.
+- Smoke E2E: Playwright/Chromium levanta backend y frontend con una base temporal
+  sembrada y recorre login, alta de estudiante y nota, reportes, descarga CSV,
+  contacto público, mensajes de contacto, logout, menú móvil, teclado, tema y
+  auditorías axe-core en estados clave. La primera vez instalar el navegador:
+
+```bash
+pnpm --filter frontend exec playwright install chromium
+pnpm smoke
+```
 
 ## Estructura
 

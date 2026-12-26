@@ -377,20 +377,44 @@ externos críticos.
 
 **Objetivo:** demostrar funcionamiento y evitar regresiones antes de publicar.
 
-- [ ] **F6-1** Backend: Vitest + Supertest contra SQLite temporal vía `DATABASE_PATH`;
+- [x] **F6-1** Backend: Vitest + Supertest contra SQLite temporal vía `DATABASE_PATH`;
       cubrir login/logout/sesión expirada/token inválido/rate limit, CRUD estudiantes y
       notas, validación, duplicados, cascada, contactos públicos/protegidos, reportes y
       respuestas 401/404/validación.
-- [ ] **F6-2** Frontend: Vitest + React Testing Library + mocks de API; cubrir auth
+      **Evidencia:** 14 archivos / 56 tests pasan (`backend/src/**/*.test.ts`),
+      incluyendo auth/sesiones, rate limits, CRUD, validación, cascada, contactos,
+      reportes, seed, health, 404 y error handler con SQLite temporal por archivo.
+- [x] **F6-2** Frontend: Vitest + React Testing Library + mocks de API; cubrir auth
       context, interceptor 401, ProtectedRoute, validaciones de formularios, tablas,
       utilidades de reportes/CSV/etiquetas y tema.
-- [ ] **F6-3** E2E smoke con Playwright/Chromium: login → crear estudiante → crear nota →
+      **Evidencia:** 22 archivos / 93 tests pasan con jsdom y mocks de API; cubren
+      AuthProvider/ProtectedRoute, interceptor 401, formularios, tablas, CSV con guard
+      de fórmulas, tema, diálogo, navbar y páginas clave.
+- [x] **F6-3** E2E smoke con Playwright/Chromium: login → crear estudiante → crear nota →
       reportes → CSV → contacto → logout; menú móvil, teclado y captura de errores de
       consola.
-- [ ] **F6-4** Definir y exigir umbrales de cobertura (referencia 85–90 % líneas/ramas/
+      **Evidencia:** 4 tests E2E pasan (`pnpm smoke`) con backend/Frontend levantados
+      por `webServer`, SQLite temporal sembrada y navegador Chromium: smoke completo,
+      menú móvil con teclado/Escape, tema oscuro y axe; sin errores de consola.
+- [x] **F6-4** Definir y exigir umbrales de cobertura (referencia 85–90 % líneas/ramas/
       funciones según alcance real) y publicar reporte/artefacto en CI.
-- [ ] **F6-5** Añadir `axe-core` en los estados clave (login, listados, formularios,
+      **Evidencia:** umbrales v8 exigidos (85% statements/functions/lines, 80% branches):
+      backend 96.62% statements / 85.13% branches / 97.36% functions / 97.3% lines;
+      frontend 93.86% statements / 88.79% branches / 96.22% functions / 97.08% lines.
+      CI `validate` ejecuta `pnpm test:coverage` y publica artefactos de ambos paquetes;
+      job `e2e` instala Chromium y ejecuta `pnpm smoke` publicando reporte.
+- [x] **F6-5** Añadir `axe-core` en los estados clave (login, listados, formularios,
       errores, modales, tema oscuro) como parte del smoke o de Fase 7.
+      **Evidencia:** `@axe-core/playwright` en `accessibility.spec.ts` y
+      `navigation.spec.ts` audita landing, login, error de login, dashboard, listados,
+      formularios, errores de validación, diálogo, tema oscuro y menú móvil; sin
+      violaciones tras corregir label del brand, solapamiento del nav a 1321–1600 px y
+      redirección de logout.
+- [x] **Verificación Fase 6:** `pnpm install --frozen-lockfile`, `pnpm format:check`,
+      `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:coverage` y `pnpm smoke`
+      pasan; revisión de CI con jobs `validate` + `e2e`. La verificación independiente
+      delegada se cortó por límite del proveedor; el orquestador completó y corrigió los
+      tests, la accesibilidad y el guardado de evidencia.
 
 **Salida:** suite reproducible local y en CI, cobertura reportada y smoke E2E verde.
 

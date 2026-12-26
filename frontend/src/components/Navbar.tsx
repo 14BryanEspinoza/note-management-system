@@ -85,10 +85,10 @@ function Navbar() {
   const handleLogout = async () => {
     if (loggingOut) return;
     setLoggingOut(true);
+    closeMenu();
+    navigate("/", { replace: true });
     try {
       await logout();
-      closeMenu();
-      navigate("/", { replace: true });
     } finally {
       setLoggingOut(false);
     }
@@ -104,15 +104,11 @@ function Navbar() {
   return (
     <header className="site-header">
       <nav className="navbar" aria-label="Navegación principal">
-        <Link
-          className="brand"
-          to="/"
-          aria-label="Sistema de Gestión Académica — ir al inicio"
-        >
+        <Link className="brand" to="/">
           <img
             className="brand-logo"
             src={logo}
-            alt="Escudo de la UNM Ricardo Morales Avilés"
+            alt=""
             width={32}
             height={46}
           />
