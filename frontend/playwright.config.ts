@@ -40,6 +40,7 @@ export default defineConfig({
   use: {
     baseURL: frontendOrigin,
     viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
