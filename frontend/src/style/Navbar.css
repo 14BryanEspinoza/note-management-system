@@ -250,6 +250,40 @@
   cursor: not-allowed;
 }
 
+/* ---------- Compact desktop navigation ---------- */
+@media (min-width: 1321px) and (max-width: 1600px) {
+  .navbar {
+    gap: 0.75rem;
+  }
+
+  .nav-panel {
+    gap: 0.75rem;
+  }
+
+  .nav-links {
+    gap: 0.1rem;
+  }
+
+  .nav-link {
+    padding: 0.45rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .nav-actions {
+    gap: 0.4rem;
+  }
+
+  .nav-user {
+    max-width: 110px;
+    font-size: 0.78rem;
+  }
+
+  .nav-action-button {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+
 /* ---------- Mobile navigation ---------- */
 @media (max-width: 1320px) {
   .menu-toggle {
