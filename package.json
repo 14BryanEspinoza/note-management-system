@@ -23,7 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present run typecheck",
-    "smoke": "node -e \"console.log('Smoke tests are not implemented yet. Planned for Phase 6 (F6-3).')\"",
+    "smoke": "pnpm --filter frontend run smoke",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build"
   },
   "devDependencies": {
