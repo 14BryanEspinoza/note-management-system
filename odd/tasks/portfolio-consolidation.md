@@ -463,29 +463,64 @@ evidencia adjunta.
 
 **Objetivo:** proyecto reproducible desde cero y publicado para portafolio.
 
-- [ ] **F8-1** README completo en español: descripción, demo pública + credenciales
+- [x] **F8-1** README completo en español: descripción, demo pública + credenciales
       demo seguras, features, stack real, capturas, arquitectura, requisitos, instalación,
       scripts, variables de entorno, API, modelo de datos, auth/seguridad, tests,
       accesibilidad, deploy y licencia/créditos.
-- [ ] **F8-2** Crear `docs/`: arquitectura, API (opcional OpenAPI), ADRs (modelo
+      **Evidencia:** `README.md` reescrito con todas las secciones; demo pública marcada
+      como pendiente (sin URL ni credenciales inventadas), credenciales demo locales y
+      manejo de `ADMIN_*`, 8 capturas en `docs/capturas/`, enlaces internos verificados
+      y aclaración sobre el proyecto donante.
+- [x] **F8-2** Crear `docs/`: arquitectura, API (opcional OpenAPI), ADRs (modelo
       `anio`/`trimestre`, auth, deploy), capturas y guía de contribución/seguridad.
-- [ ] **F8-3** Dockerizar: `Dockerfile` multi-stage y `docker-compose.yml` con volumen
+      **Evidencia:** `docs/arquitectura.md`, `docs/api.md`, `docs/seguridad.md`,
+      `docs/contribuir.md`, `docs/despliegue.md`, `docs/README.md`, ADRs `0001`–`0004`
+      y capturas demo generadas con `pnpm capture:screenshots` (script reproducible).
+- [x] **F8-3** Dockerizar: `Dockerfile` multi-stage y `docker-compose.yml` con volumen
       persistente SQLite, variables de entorno, healthcheck, usuario no root y seed/init
       seguro; `.dockerignore`.
-- [ ] **F8-4** GitHub Actions completo: install, lint, format:check, typecheck, tests +
+      **Evidencia:** `backend/Dockerfile` (node 22 trixie slim, usuario `node`, volumen
+      `/data`), `frontend/Dockerfile` (nginx unprivileged con proxy `/api/`),
+      `docker-compose.yml`, `backend/docker-entrypoint.sh`, `frontend/nginx.conf`,
+      `.dockerignore` y `.env.example` raíz. Verificado con `docker compose build/up`:
+      ambos servicios `healthy`, usuarios no root, headers de seguridad, CORS, fallback
+      SPA, bloqueo de archivos internos, persistencia de datos tras reinicio y seed
+      idempotente (`docker compose down -v` al finalizar).
+- [x] **F8-4** GitHub Actions completo: install, lint, format:check, typecheck, tests +
       cobertura, build, smoke y artefactos; opcional Lighthouse CI.
-- [ ] **F8-5** Crear repo GitHub (si no existe), subir `main`/`develop`, configurar
+      **Evidencia:** `.github/workflows/ci.yml` con jobs `validate` (install, lint,
+      format:check, typecheck, build, bundle audit, coverage y artefactos) y `e2e`
+      (Chromium + `pnpm smoke` + reporte), `permissions: contents: read`, `concurrency`,
+      timeouts y retención de artefactos. Lighthouse CI queda documentado como comando
+      local (`pnpm audit:lighthouse`) y opcional/diferido en Actions.
+- [x] **F8-5** Crear repo GitHub (si no existe), subir `main`/`develop`, configurar
       descripción, topics, homepage y branch protection de `main` con checks requeridos.
+      **Evidencia:** repo público `14BryanEspinoza/note-management-system` con
+      descripción/topics, `main` y `develop` con protección (`enforce_admins`, sin force
+      push/borrado, PR obligatorio, conversación resuelta) y checks requeridos `validate`
+      + `e2e`. Homepage queda pendiente hasta contar con URL pública (F8-6).
 - [ ] **F8-6** Deploy según D6: frontend en Vercel con `VITE_API_URL`; backend con
       volumen persistente y variables de entorno; seed de demo; verificar health, login,
       CRUD, contacto, persistencia tras reinicio, headers/CORS y bloqueo de archivos
       internos.
+      **Estado:** configuración lista (`frontend/vercel.json`, `render.yaml`,
+      `docs/despliegue.md`) y Docker verificado localmente; bloqueado por autorización y
+      credenciales de los proveedores.
 - [ ] **F8-7** Ejecutar smoke contra la URL publicada y guardar evidencia/capturas.
+      **Estado:** bloqueado por F8-6.
 - [ ] **F8-8** Integrar el proyecto en el portafolio: link al repo y demo, caso de
       estudio breve, capturas y stack; si el repo de portafolio está disponible, agregar
       la ficha o actualizar el proyecto existente.
-- [ ] **F8-9** Actualizar README/entregables del donante solo si D7 lo requiere; no
+      **Estado:** pendiente de acceso al repo de portafolio y URL pública.
+- [x] **F8-9** Actualizar README/entregables del donante solo si D7 lo requiere; no
       dejar referencias confusas al proyecto viejo.
+      **Evidencia:** README y docs distinguen este repo como app activa y aclaran que
+      los entregables académicos quedan fuera del monorepo; no se modificó
+      `proyecto-web` y no se inventó enlace público (sin remoto verificado).
+- [x] **Verificación Fase 8:** `pnpm install --frozen-lockfile`, `format:check`, `lint`,
+      `typecheck`, `build`, `audit:bundle`, `test:coverage` (backend 56 / frontend 93) y
+      `smoke` (11/11) pasan; `capture:screenshots` regeneró las 8 capturas; Docker
+      Compose build/up/health/persistencia verificado localmente.
 
 **Salida:** CI en verde, deploy verificado de punta a punta, documentación al día y
 proyecto listo para mostrar.
