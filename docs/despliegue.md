@@ -261,7 +261,7 @@ Notas específicas de Railway (comprobadas en producción):
 - **Operación:** `railway logs --service backend --lines 50`,
   `railway service restart --service backend --yes` (conserva el volumen) y
   `railway variable set ...` (sin `--skip-deploys` redeploya).
-- **Despliegue continuo:** conecta el servicio al repositorio
+- **Despliegue continuo:** el servicio quedó vinculado al repositorio
   `14BryanEspinoza/note-management-system`, rama `main`:
 
   ```bash
@@ -270,7 +270,13 @@ Notas específicas de Railway (comprobadas en producción):
     --branch main --service backend
   ```
 
-  El volumen y las variables se conservan.
+  El volumen y las variables se conservan. Para que los push a `main` disparen
+  autodeploys hay que instalar la GitHub App de Railway en el repositorio; sin
+  ella el vínculo no recibe eventos y el deploy se hace manualmente:
+
+  ```bash
+  railway up --service backend --ci
+  ```
 
 ## 5. Backend en Fly.io
 

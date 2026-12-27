@@ -5,10 +5,12 @@ Verificación de la demo publicada el **2026-12-27**.
 - **Frontend (Vercel Hobby):** https://note-management-system-tawny.vercel.app
 - **API (Railway Free):** https://backend-production-43294e26.up.railway.app
 - **Repositorio:** https://github.com/14BryanEspinoza/note-management-system
-- **Commit desplegado:** `2a06a6c` (`fix(deploy): adapt backend container to Railway volumes`)
+- **Commit desplegado:** `dae66fb` (merge del PR #1 `develop → main`, release
+  `v2.0.0`).
 - **Railway:** proyecto `note-management-system`, servicio `backend`, volumen
   `backend-volume` (0.5 GB) montado en `/data`, deploy
-  `6c6d05d8-cd29-49b8-8e6a-c3841205ac9f`.
+  `046bb35e-2c64-4db6-aae9-4f6a6047998d` construido desde `main` con
+  `railway up --service backend --ci`.
 - **Vercel:** proyecto `note-management-system`, Root Directory `frontend`,
   Node 22.x, rama de producción `main`.
 - **CORS:** `CORS_ORIGIN=https://note-management-system-tawny.vercel.app`.
@@ -27,7 +29,7 @@ Verificación de la demo publicada el **2026-12-27**.
 | Persistencia tras reinicio Railway | Estudiante, nota y sesión conservados en `/data`      |
 | Smoke de navegador (Playwright)    | 11/11 checks, 0 violaciones axe, 0 errores de consola |
 | Requests externos inesperados      | 0                                                     |
-| Lighthouse de producción           | 6/6 rutas cumplen aserciones, Performance 94–99       |
+| Lighthouse de producción           | 6/6 rutas cumplen aserciones, Performance 97–99       |
 | Capturas de producción             | 5 en [`capturas/produccion/`](capturas/produccion/)   |
 
 ## 1. Verificación de la API (56 comprobaciones)
@@ -130,12 +132,12 @@ Capturas generadas: `landing.jpg`, `dashboard.jpg`, `estudiantes.jpg`,
 
 | Ruta           | Performance | Accesibilidad | Best practices | SEO |  LCP |   TBT | CLS | Peso total |
 | -------------- | ----------: | ------------: | -------------: | --: | ---: | ----: | --: | ---------: |
-| `/`            |          97 |           100 |            100 | 100 | 1.0s | 190ms |   0 |    166 KiB |
-| `/login`       |          99 |           100 |            100 |  61 | 1.8s |  70ms |   0 |    132 KiB |
+| `/`            |          99 |           100 |            100 | 100 | 1.0s |  90ms |   0 |    166 KiB |
+| `/login`       |          99 |           100 |            100 |  61 | 1.8s |  80ms |   0 |    132 KiB |
 | `/dashboard`   |          98 |           100 |            100 |  61 | 2.3s |  60ms |   0 |    133 KiB |
-| `/estudiantes` |          98 |           100 |            100 |  61 | 2.3s |  80ms |   0 |    139 KiB |
-| `/notas`       |          94 |           100 |            100 |  61 | 2.4s | 230ms |   0 |    140 KiB |
-| `/reportes`    |          98 |           100 |            100 |  61 | 2.3s |  90ms |   0 |    200 KiB |
+| `/estudiantes` |          98 |           100 |            100 |  61 | 2.3s |  70ms |   0 |    139 KiB |
+| `/notas`       |          97 |           100 |            100 |  61 | 2.3s | 120ms |   0 |    140 KiB |
+| `/reportes`    |          97 |           100 |            100 |  61 | 2.3s | 100ms |   0 |    200 KiB |
 
 Las 6 rutas cumplen todas las aserciones de `frontend/lighthouserc.cjs`. El
 `61` de SEO en login y rutas privadas es intencional por `noindex`; el resto de
@@ -152,7 +154,9 @@ audits SEO están al 100%.
   reales.
 - **Datos efímeros de demo:** el volumen de 0.5 GB es suficiente para los datos
   ficticios del seed; no está pensado como almacenamiento de producción real.
-- **Despliegue continuo:** Vercel publica desde `main`. Railway se desplegó con
-  `railway up` desde la rama de trabajo; la conexión del servicio al repositorio
-  (rama `main`) está documentada en [`despliegue.md`](despliegue.md) para
-  activarla al cerrar la release.
+- **Despliegue continuo:** Vercel publica automáticamente desde `main`. Railway
+  quedó vinculado al repositorio y rama `main`, pero el push a `main` no disparó
+  un build automático porque falta instalar la GitHub App de Railway en el
+  repositorio; el deploy final se hizo con
+  `railway up --service backend --ci` desde `main`. Para autodeploys, instala la
+  GitHub App (ver [`despliegue.md`](despliegue.md)).
