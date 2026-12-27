@@ -24,6 +24,7 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present run typecheck",
     "smoke": "pnpm --filter frontend run smoke",
+    "smoke:production": "pnpm --filter frontend run smoke:production",
     "audit:bundle": "node scripts/audit-bundle.mjs",
     "audit:lighthouse": "pnpm --filter frontend run audit:lighthouse",
     "capture:screenshots": "pnpm --filter frontend run capture:screenshots",

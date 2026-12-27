@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "smoke": "playwright test",
+    "smoke:production": "node scripts/smoke-production.mjs",
     "audit:lighthouse": "node scripts/run-lighthouse.mjs",
     "capture:screenshots": "node scripts/capture-screenshots.mjs"
   },
