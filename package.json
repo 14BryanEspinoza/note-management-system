@@ -26,6 +26,7 @@
     "smoke": "pnpm --filter frontend run smoke",
     "audit:bundle": "node scripts/audit-bundle.mjs",
     "audit:lighthouse": "pnpm --filter frontend run audit:lighthouse",
+    "capture:screenshots": "pnpm --filter frontend run capture:screenshots",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build"
   },
   "devDependencies": {
