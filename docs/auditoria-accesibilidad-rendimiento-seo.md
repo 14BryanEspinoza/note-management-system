@@ -5,6 +5,10 @@ Fecha de ejecución: 2026-12-26. Entorno local: Linux, Node.js 26.15.1, pnpm
 producción del frontend (`VITE_API_URL=/api`) servido por `vite preview` contra un
 backend Express con una SQLite temporal sembrada.
 
+Índice general de la documentación: [`docs/README.md`](README.md). Arquitectura:
+[`arquitectura.md`](arquitectura.md). Despliegue:
+[`despliegue.md`](despliegue.md).
+
 ## Resumen ejecutivo
 
 - `axe-core` (WCAG 2.0/2.1/2.2 A y AA): **0 violaciones** en páginas públicas,
@@ -167,12 +171,12 @@ pasó **11/11**.
    `is-crawlable` falla por diseño. La aserción exige el 100 % de los demás
    audits SEO en todas las URLs y reserva la categoría SEO ≥ 0.95 y
    `is-crawlable` para la landing pública, que obtiene 100.
-2. **Lighthouse CI en GitHub Actions:** queda documentado como comando local y se
-   difiere su cableado al job de CI en la Fase 8 (F8-4 lo marca como opcional),
-   para no añadir un job de navegador con servidores y base temporal antes de la
-   etapa de CI/deploy. El job `validate` sí ejecuta en cada corrida el chequeo
-   determinista de presupuestos de bundle (`pnpm audit:bundle`), y `e2e` ejecuta
-   axe-core, responsive e impresión vía `pnpm smoke`.
+2. **Lighthouse CI fuera de GitHub Actions:** queda documentado como comando local
+   (`pnpm audit:lighthouse`) y se mantiene opcional/diferido en CI para no añadir un
+   job de navegador con servidores y base temporal que pueda volverse inestable. El
+   job `validate` sí ejecuta en cada corrida el chequeo determinista de presupuestos
+   de bundle (`pnpm audit:bundle`), y `e2e` ejecuta axe-core, responsive e impresión
+   vía `pnpm smoke`.
 3. **Medición local:** los resultados de Lighthouse corresponden a Chromium local
    con emulación móvil por defecto y backend local; deben repetirse contra la URL
    pública en la Fase 8 para confirmar que las cabeceras de caché, TLS y latencia

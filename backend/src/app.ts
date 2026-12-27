@@ -15,6 +15,8 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 const app = express();
 
 app.disable("x-powered-by");
+// Deployments run behind one reverse proxy (nginx, Render, Railway or Fly).
+app.set("trust proxy", 1);
 app.use(requestLogger);
 app.use(helmet());
 
