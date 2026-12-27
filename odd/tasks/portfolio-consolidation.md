@@ -422,17 +422,39 @@ externos críticos.
 
 **Objetivo:** auditar con herramientas y cumplir presupuestos medibles.
 
-- [ ] **F7-1** Ejecutar `axe-core` en páginas/estados clave y corregir hallazgos de
+- [x] **F7-1** Ejecutar `axe-core` en páginas/estados clave y corregir hallazgos de
       teclado, nombres accesibles, contraste, landmarks y foco.
-- [ ] **F7-2** Configurar Lighthouse CI con presupuestos para landing, login, dashboard,
+      **Evidencia:** 0 violaciones axe (WCAG 2.0/2.1/2.2 A/AA) en públicas, privadas,
+      formularios, errores, diálogo, 404, menú móvil y ambos temas; corregidos rol
+      duplicado del canvas del gráfico, jerarquía de encabezados del Dashboard y
+      overflow de tabla en Reportes.
+- [x] **F7-2** Configurar Lighthouse CI con presupuestos para landing, login, dashboard,
       estudiantes, notas y reportes (accesibilidad, SEO, best practices, CLS, peso).
-- [ ] **F7-3** Analizar bundle, aplicar code splitting/lazy de rutas y dependencias,
+      **Evidencia:** `frontend/lighthouserc.cjs` + `pnpm audit:lighthouse`; 6/6 rutas
+      pasan aserciones (Performance 98–100, Accesibilidad 100, Best Practices 100,
+      CLS 0, SEO 100 en landing; 66 intencional por `noindex` en login/privadas con
+      resto de audits SEO al 100%). Presupuestos de peso y CLS cumplidos.
+- [x] **F7-3** Analizar bundle, aplicar code splitting/lazy de rutas y dependencias,
       optimizar fuentes/imágenes y cache; verificar que no queden requests a Google
       Fonts/cdnjs.
-- [ ] **F7-4** Probar responsive y overflow en 320/375/768/1024/1440 px en ambos temas
+      **Evidencia:** `pnpm build && pnpm audit:bundle` (también en CI `validate`):
+      JS inicial 109.4 kB gzip (presupuesto 130), CSS inicial 4.3 kB, mayor chunk lazy
+      63.8 kB, JS total 195.8 kB, imágenes 43.3 kB, 0 referencias a Google Fonts/CDNs;
+      `ReportesChart`/Chart.js queda en chunk lazy separado.
+- [x] **F7-4** Probar responsive y overflow en 320/375/768/1024/1440 px en ambos temas
       y revisar impresión.
-- [ ] **F7-5** Documentar resultados y excepciones justificadas si alguna auditoría no
+      **Evidencia:** `frontend/e2e/responsive.spec.ts` sin overflow horizontal en
+      320/375/768/1024/1440 px en claro/oscuro, menú móvil a 320 px y 1440 px, e
+      impresión de Reportes (oculta nav/acciones, mantiene tabla y fondo blanco);
+      suite E2E total 11/11 en verde.
+- [x] **F7-5** Documentar resultados y excepciones justificadas si alguna auditoría no
       queda 100 % verde.
+      **Evidencia:** `docs/auditoria-accesibilidad-rendimiento-seo.md` con métricas,
+      presupuestos, comandos y excepciones (SEO `noindex`, Lighthouse CI en Actions
+      diferido a Fase 8, medición local a repetir en producción).
+- [x] **Verificación Fase 7:** `pnpm install --frozen-lockfile`, `format:check`,
+      `lint`, `typecheck`, `build`, `audit:bundle`, `test:coverage` (backend 56 /
+      frontend 93), `audit:lighthouse` (6/6 rutas) y `smoke` (11/11) pasan.
 
 **Salida:** auditorías verdes o excepciones documentadas, presupuestos cumplidos y
 evidencia adjunta.
