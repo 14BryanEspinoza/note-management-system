@@ -1,0 +1,37 @@
+{
+  "name": "note-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Academic management system (React + Vite + Express + Sequelize + SQLite)",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.19.0",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present run dev",
+    "dev:frontend": "pnpm --filter frontend run dev",
+    "dev:backend": "pnpm --filter backend run dev",
+    "build": "pnpm --filter backend run build && pnpm --filter frontend run build",
+    "start": "pnpm --filter backend run start",
+    "migrate:grado": "pnpm --filter backend run migrate:grado",
+    "seed": "pnpm --filter backend run seed",
+    "test": "pnpm -r --if-present run test",
+    "test:coverage": "pnpm -r --if-present run test:coverage",
+    "lint": "pnpm -r --if-present run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "smoke": "pnpm --filter frontend run smoke",
+    "smoke:production": "pnpm --filter frontend run smoke:production",
+    "audit:bundle": "node scripts/audit-bundle.mjs",
+    "audit:lighthouse": "pnpm --filter frontend run audit:lighthouse",
+    "capture:screenshots": "pnpm --filter frontend run capture:screenshots",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.18.0",
+    "prettier": "^3.10.3"
+  }
+}

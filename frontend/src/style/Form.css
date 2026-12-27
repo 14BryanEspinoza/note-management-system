@@ -1,43 +1,146 @@
+/* ============================================================
+   Forms, fields and validation states.
+   ============================================================ */
+
 .form {
-  background-color: #f9f9f9;
-  padding: 2rem;
-  border-radius: 8px;
-  margin-bottom: 2rem;
-  max-width: 600px;
+  max-width: 720px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .form h2 {
-  color: var(--primary);
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-4);
+  font-size: var(--text-xl);
 }
 
-.form input {
+.form-legend {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.required-mark {
+  margin-left: 0.2rem;
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.form-field {
+  margin-bottom: var(--space-4);
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--color-heading);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.form input,
+.form select,
+.form textarea {
   width: 100%;
-  padding: 0.8rem;
-  margin-bottom: 1rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
+  min-height: 44px;
+  padding: 0.7rem 0.85rem;
+  margin: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-.form input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 5px rgba(0, 157, 213, 0.3);
+.form input:hover,
+.form select:hover,
+.form textarea:hover {
+  border-color: var(--color-primary);
 }
 
-.btn-submit {
-  background-color: var(--primary);
-  color: white;
-  padding: 0.8rem 2rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  transition: background-color 0.3s;
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
 }
 
-.btn-submit:hover {
-  background-color: var(--secondary);
+.form textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.form input[aria-invalid="true"],
+.form select[aria-invalid="true"],
+.form textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.form input[aria-invalid="true"]:focus,
+.form select[aria-invalid="true"]:focus,
+.form textarea[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.2);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-4);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.form-hint {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
+  font-size: var(--text-sm);
+}
+
+.form-hint--reserved {
+  visibility: hidden;
+}
+
+.field-hint {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.field-error {
+  margin: 0.35rem 0 0;
+  color: var(--color-danger-text);
+  font-size: var(--text-xs);
+  font-weight: 550;
+}
+
+.form-error-summary:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
 }

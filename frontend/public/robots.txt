@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+Disallow: /estudiantes
+Disallow: /notas
+Disallow: /reportes
+Disallow: /contactos

@@ -1,0 +1,190 @@
+/* ============================================================
+   Sistema de Gestión Académica — UNM Ricardo Morales Avilés
+   Design tokens (light and dark themes).
+   Colors, typography, spacing, radii, shadows, focus and motion.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --color-brand: #009dd5;
+  --color-brand-strong: #0077a6;
+  --color-brand-teal: #34aba1;
+
+  /* Surfaces and text */
+  --color-bg: #f4f8fc;
+  --color-bg-alt: #eaf2f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1f6fb;
+  --color-text: #1c2a3a;
+  --color-text-muted: #48596d;
+  --color-heading: #0b2545;
+  --color-border: #d5e1ee;
+  --color-border-strong: #b6c8db;
+  --color-selection-bg: #cdeaf7;
+
+  /* Interactive */
+  --color-primary: #006c97;
+  --color-primary-hover: #00577a;
+  --color-primary-solid: #0077a6;
+  --color-primary-solid-hover: #005f86;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e0f3fa;
+  --color-secondary: #0f6f66;
+  --color-secondary-solid: #0f766e;
+  --color-secondary-solid-hover: #0b5d57;
+  --color-on-secondary: #ffffff;
+  --color-focus: #005fcc;
+  --color-focus-on-dark: #ffffff;
+
+  /* Feedback */
+  --color-danger: #b42318;
+  --color-danger-solid: #b42318;
+  --color-danger-solid-hover: #912018;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fef3f2;
+  --color-danger-border: #fecdca;
+  --color-danger-text: #912018;
+  --color-success-soft: #ecfdf3;
+  --color-success-border: #abefc6;
+  --color-success-text: #05603a;
+  --color-warning-soft: #fffaeb;
+  --color-warning-border: #fedf89;
+  --color-warning-text: #7a4d05;
+  --color-info-soft: #eff8ff;
+  --color-info-border: #b2ddff;
+  --color-info-text: #175cd3;
+
+  /* Institutional header and footer (fixed dark surfaces) */
+  --color-header-bg: #0b2545;
+  --color-header-border: #34aba1;
+  --color-header-text: #ffffff;
+  --color-header-muted: rgba(255, 255, 255, 0.82);
+  --color-header-surface: rgba(255, 255, 255, 0.12);
+  --color-header-border-soft: rgba(255, 255, 255, 0.3);
+  --color-footer-bg: #0b2545;
+  --color-footer-text: #ffffff;
+  --color-footer-muted: rgba(255, 255, 255, 0.8);
+  --color-overlay: rgba(7, 20, 38, 0.64);
+  --color-hero-start: #071b33;
+  --color-hero-mid: #0b2545;
+  --color-hero-end: #0d5c7a;
+
+  /* Typography */
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.2rem, 2vw, 1.45rem);
+  --text-h1: clamp(1.85rem, 3.6vw, 2.6rem);
+  --text-h2: clamp(1.45rem, 2.6vw, 2rem);
+  --text-h3: clamp(1.1rem, 1.8vw, 1.3rem);
+  --text-display: clamp(2.2rem, 5.5vw, 3.75rem);
+  --leading-tight: 1.2;
+  --leading-base: 1.6;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(11, 37, 69, 0.06);
+  --shadow-md: 0 12px 28px rgba(11, 37, 69, 0.12);
+  --shadow-lg: 0 24px 52px rgba(11, 37, 69, 0.18);
+  --focus-ring: 0 0 0 4px rgba(0, 95, 204, 0.24);
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --container-max: 1160px;
+  --container-padding: clamp(1rem, 4vw, 2rem);
+  --header-height: 74px;
+
+  /* Layers */
+  --z-header: 100;
+  --z-menu: 90;
+  --z-dialog: 1000;
+  --z-skip-link: 1100;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0a1422;
+  --color-bg-alt: #0e1c2e;
+  --color-surface: #101f33;
+  --color-surface-alt: #16293f;
+  --color-text: #e6eef7;
+  --color-text-muted: #a9bbcf;
+  --color-heading: #f5f9fd;
+  --color-border: #263a52;
+  --color-border-strong: #3a5374;
+  --color-selection-bg: #1e4b6d;
+
+  --color-primary: #7dd3fc;
+  --color-primary-hover: #bae6fd;
+  --color-primary-solid: #38bdf8;
+  --color-primary-solid-hover: #7dd3fc;
+  --color-on-primary: #062033;
+  --color-primary-soft: #0f2c44;
+  --color-secondary: #5eead4;
+  --color-secondary-solid: #2dd4bf;
+  --color-secondary-solid-hover: #5eead4;
+  --color-on-secondary: #04221e;
+  --color-focus: #7dd3fc;
+  --color-focus-on-dark: #ffffff;
+
+  --color-danger: #fca5a5;
+  --color-danger-solid: #b42318;
+  --color-danger-solid-hover: #912018;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #2b1212;
+  --color-danger-border: #7f1d1d;
+  --color-danger-text: #fca5a5;
+  --color-success-soft: #0c2b22;
+  --color-success-border: #134e4a;
+  --color-success-text: #6ee7b7;
+  --color-warning-soft: #2e220c;
+  --color-warning-border: #5c3d0a;
+  --color-warning-text: #fec84b;
+  --color-info-soft: #0f2a3d;
+  --color-info-border: #1f4e6b;
+  --color-info-text: #9adcf5;
+
+  --color-header-bg: #071526;
+  --color-header-border: #2dd4bf;
+  --color-footer-bg: #071526;
+  --color-overlay: rgba(2, 8, 18, 0.78);
+  --color-hero-start: #05111f;
+  --color-hero-mid: #0a1f38;
+  --color-hero-end: #0d4d66;
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 55px rgba(0, 0, 0, 0.6);
+  --focus-ring: 0 0 0 4px rgba(125, 211, 252, 0.32);
+}
