@@ -139,8 +139,8 @@ vercel project update note-management-system \
   --root-directory frontend \
   --source-files-outside-root-directory \
   --framework vite --node-version 22.x --git-branch main
-vercel env add VITE_API_URL production,preview --value "https://backend-production-43294e26.up.railway.app/api"
-vercel env add VITE_SITE_URL production,preview --value "https://note-management-system-tawny.vercel.app"
+vercel env add VITE_API_URL -e production,preview --value "https://backend-production-43294e26.up.railway.app/api"
+vercel env add VITE_SITE_URL -e production,preview --value "https://note-management-system-tawny.vercel.app"
 ```
 
 Notas:
