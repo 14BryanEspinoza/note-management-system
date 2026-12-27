@@ -177,10 +177,13 @@ pasó **11/11**.
    job `validate` sí ejecuta en cada corrida el chequeo determinista de presupuestos
    de bundle (`pnpm audit:bundle`), y `e2e` ejecuta axe-core, responsive e impresión
    vía `pnpm smoke`.
-3. **Medición local:** los resultados de Lighthouse corresponden a Chromium local
-   con emulación móvil por defecto y backend local; deben repetirse contra la URL
-   pública en la Fase 8 para confirmar que las cabeceras de caché, TLS y latencia
-   real no alteran los presupuestos.
+3. **Medición local y de producción:** los resultados iniciales de Lighthouse
+   corresponden a Chromium local con emulación móvil por defecto y backend
+   local. El 2026-12-27 se repitió contra la demo publicada (Vercel + Railway):
+   6/6 rutas cumplen aserciones, Performance 94–99, Accesibilidad 100, Best
+   Practices 100, CLS 0, SEO 100 en la landing y 61 (`noindex` intencional) en
+   login/privadas, con 132–200 KiB por página. Detalle en
+   [`evidencia-despliegue.md`](evidencia-despliegue.md).
 4. **Reportes generados:** `frontend/.lighthouseci/`, `coverage/`,
    `test-results/` y `playwright-report/` no se versionan; se regeneran con los
    comandos de abajo.

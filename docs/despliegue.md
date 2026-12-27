@@ -7,11 +7,15 @@ El proyecto se despliega como dos piezas independientes:
 - **Backend** Express en un contenedor con un **volumen persistente** para
   SQLite (`/data/database.sqlite`).
 
-> **Estado actual:** los archivos de configuración y esta guía están listos para
-> desplegar, pero el despliegue público del portafolio (Fase 8, tareas F8-6/F8-7)
-> requiere autorización, credenciales y cuentas de los proveedores. Mientras
-> tanto, reemplaza los dominios de ejemplo (`https://app.example.com` y
-> `https://api.example.com`) por los reales.
+> **Demo publicada (2026-12-27):**
+>
+> - Frontend (Vercel Hobby): https://note-management-system-tawny.vercel.app
+> - API (Railway, volumen persistente en `/data`):
+>   https://backend-production-43294e26.up.railway.app
+> - Evidencia de verificación: [evidencia-despliegue.md](evidencia-despliegue.md)
+>
+> El resto de la guía usa `https://app.example.com` y
+> `https://api.example.com` como placeholders para otras cuentas o dominios.
 
 ## 1. Docker Compose (local y verificación)
 
@@ -32,7 +36,10 @@ curl http://localhost:8080/api/health
   Expone `GET /api/health` para healthchecks.
 - El volumen nombrado `sqlite-data` se monta en `/data`; la base vive en
   `/data/database.sqlite`.
-- Ambos contenedores corren como usuarios no root (`node` y `nginx`).
+- El backend inicia su entrypoint como root solo para ajustar el dueño del
+  volumen `/data` (algunos proveedores lo montan como root) y luego ejecuta la
+  aplicación como `node` mediante `setpriv`; el proceso final no es root. El
+  frontend usa nginx unprivileged (`nginx`, uid 101).
 
 ### Sembrar datos demo
 
@@ -99,21 +106,22 @@ Configuración incluida en `frontend/vercel.json`:
   `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` en todo el
   sitio.
 
-Pasos:
+Pasos (configuración real de la demo):
 
 1. En Vercel, **Add New → Project** e importa
-   `14BryanEspinoza/note-management-system`.
+   `14BryanEspinoza/note-management-system`; el repositorio queda conectado
+   para deploys automáticos de la rama `main`.
 2. **Root Directory**: `frontend`. Deja activada la opción _Include source files
    outside of the Root Directory in the Build Step_ (necesaria para leer
-   `pnpm-workspace.yaml` y el lockfile de la raíz; suele estar activa por
-   defecto en proyectos nuevos).
-3. Framework preset: **Vite** (o "Other" con los comandos del `vercel.json`).
+   `pnpm-workspace.yaml` y el lockfile de la raíz; en proyectos nuevos suele
+   estar activa).
+3. Framework preset: **Vite**; Node.js **22.x** (coherente con `.nvmrc`).
 4. Variables de entorno (Production y Preview):
 
-   | Variable        | Valor de ejemplo                            |
-   | --------------- | ------------------------------------------- |
-   | `VITE_API_URL`  | `https://api.example.com/api`               |
-   | `VITE_SITE_URL` | `https://app.example.com` (sin barra final) |
+   | Variable        | Valor real                                                        |
+   | --------------- | ----------------------------------------------------------------- |
+   | `VITE_API_URL`  | `https://backend-production-43294e26.up.railway.app/api`          |
+   | `VITE_SITE_URL` | `https://note-management-system-tawny.vercel.app` (sin `/` final) |
 
    `VITE_API_URL` vacío usa `/api`; si el frontend se sirve en Vercel y la API
    está en otro dominio, **debe** ser la URL absoluta terminada en `/api`.
@@ -121,8 +129,25 @@ Pasos:
 5. Deploy. Las variables `VITE_*` se incrustan en el build: si cambian, hay que
    redeployar.
 
+Configuración equivalente por CLI (desde `frontend/` con `vercel login`):
+
+```bash
+vercel project create note-management-system
+vercel link --yes --project note-management-system
+vercel git connect https://github.com/14BryanEspinoza/note-management-system.git --yes
+vercel project update note-management-system \
+  --root-directory frontend \
+  --source-files-outside-root-directory \
+  --framework vite --node-version 22.x --git-branch main
+vercel env add VITE_API_URL production,preview --value "https://backend-production-43294e26.up.railway.app/api"
+vercel env add VITE_SITE_URL production,preview --value "https://note-management-system-tawny.vercel.app"
+```
+
 Notas:
 
+- El alias de producción (`https://note-management-system-tawny.vercel.app`)
+  es público. Las URLs por deployment (`<proyecto>-<hash>-<team>.vercel.app`)
+  pueden quedar protegidas por SSO de Vercel; usa el alias de producción.
 - Vercel publica los sourcemaps si existen en `dist`; no contienen secretos.
 - Si usas un dominio propio, actualízalo en `VITE_SITE_URL` y añádelo a
   `CORS_ORIGIN` del backend.
@@ -190,18 +215,62 @@ el rate limit use la IP real del cliente.
 
 ## 4. Backend en Railway
 
-Railway puede construir directamente el `backend/Dockerfile`:
+Despliegue actual: proyecto `note-management-system`, servicio `backend`,
+región `sfo`, volumen `backend-volume` de 0.5 GB montado en `/data` (límite
+del plan Free) y dominio
+`https://backend-production-43294e26.up.railway.app`.
 
-1. **New Project → Deploy from GitHub repo** y elige el repositorio.
-2. Settings → Build: Dockerfile `backend/Dockerfile`, contexto raíz `.`.
-3. Añade un **Volume** montado en `/data`.
-4. Variables: `NODE_ENV=production`, `PORT` (Railway inyecta `PORT`; déjalo
-   como variable si el panel lo pide), `DATABASE_PATH=/data/database.sqlite`,
-   `CORS_ORIGIN=https://app.example.com`, `ADMIN_NAME`, `ADMIN_USER`,
-   `ADMIN_PASSWORD`, `SESSION_HOURS=8` y `SEED_ON_START=false`.
-5. Networking → Generate Domain y usa `https://<dominio>/api/health` como
-   healthcheck. Para sembrar, pon `SEED_ON_START=true` en un deploy y vuelve a
-   `false`.
+Railway construye `backend/Dockerfile` con el contexto raíz del repositorio.
+Pasos equivalentes por CLI (requiere `railway login`):
+
+```bash
+railway init --name note-management-system
+railway add --service backend
+railway service link backend
+railway variable set \
+  RAILWAY_DOCKERFILE_PATH=backend/Dockerfile \
+  NODE_ENV=production PORT=5000 DATABASE_PATH=/data/database.sqlite \
+  CORS_ORIGIN=https://note-management-system-tawny.vercel.app \
+  SESSION_HOURS=8 ADMIN_NAME="Administrador Demo" \
+  ADMIN_USER=admin ADMIN_PASSWORD='...' \
+  SEED_ON_START=true SEED_FORCE=false \
+  --service backend --skip-deploys
+railway volume add --mount-path /data
+railway up --service backend --ci
+railway domain --service backend --port 5000
+```
+
+Notas específicas de Railway (comprobadas en producción):
+
+- **Sin `VOLUME` en el Dockerfile:** Railway rechaza la instrucción
+  (`docker VOLUME at Line ... is not supported, use Railway Volumes`). El
+  volumen se declara en Railway o en `docker-compose.yml`.
+- **Volumen montado como root:** Railway monta `/data` propiedad de root; con
+  `USER node` el seed fallaba con `SQLITE_CANTOPEN`. El entrypoint inicia como
+  root, hace `chown -R node:node` del directorio de `DATABASE_PATH` y baja
+  privilegios con `setpriv` antes de ejecutar la app (el proceso final corre
+  como uid 1000).
+- **Variables:** `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`; `PORT=5000`;
+  `CORS_ORIGIN` debe ser el origen exacto del frontend; `ADMIN_USER` y
+  `ADMIN_PASSWORD` son obligatorios para el seed en producción;
+  `SEED_ON_START=true` es seguro porque el seed es idempotente
+  (`SEED_FORCE=false`).
+- **Plan Free:** 0.5 GB de volumen, el servicio puede dormir tras 5–10
+  minutos sin tráfico (cold start de unos segundos) y hay una cuota mensual de
+  crédito; mantén una sola réplica por SQLite.
+- **Operación:** `railway logs --service backend --lines 50`,
+  `railway service restart --service backend --yes` (conserva el volumen) y
+  `railway variable set ...` (sin `--skip-deploys` redeploya).
+- **Despliegue continuo:** conecta el servicio al repositorio
+  `14BryanEspinoza/note-management-system`, rama `main`:
+
+  ```bash
+  railway service source connect \
+    --repo 14BryanEspinoza/note-management-system \
+    --branch main --service backend
+  ```
+
+  El volumen y las variables se conservan.
 
 ## 5. Backend en Fly.io
 
@@ -256,26 +325,55 @@ Alias heredados `SEED_ADMIN_NOMBRE`, `SEED_ADMIN_USUARIO` y
 
 ## 8. Verificación posterior al despliegue
 
-1. `GET https://api.example.com/api/health` → `200 {"status":"ok","database":"ok"}`.
-2. `GET https://api.example.com/api/estudiantes` sin token → `401`.
-3. Login con el administrador → `200` con `token`; la SPA navega a `/dashboard`.
-4. Crear/editar/eliminar un estudiante y una nota.
+Resultados sobre la demo publicada el 2026-12-27 (detalle en
+[evidencia-despliegue.md](evidencia-despliegue.md)):
+
+1. `GET https://backend-production-43294e26.up.railway.app/api/health` →
+   `200 {"status":"ok","database":"ok"}`.
+2. `GET .../api/estudiantes` sin token → `401`.
+3. Login con el administrador demo → `200` con `token`; la SPA navega a
+   `/dashboard`.
+4. Crear/editar/eliminar estudiante y nota, enviar/eliminar contacto y
+   verificar reportes (56 comprobaciones API en total).
 5. Recargar una ruta profunda como `/reportes` en el frontend → sirve la SPA
    (rewrite en Vercel / `try_files` en nginx), no 404.
-6. Reiniciar el servicio backend y verificar que los datos creados persisten.
-7. Revisar cabeceras: `X-Powered-By` ausente, `Content-Security-Policy` presentes
-   en respuestas de la API, cabeceras de seguridad en el frontend.
-8. Probar `POST /api/contactos` y verlo en `/contactos`.
+6. Reiniciar el servicio backend (`railway service restart --service backend --yes`)
+   y verificar que estudiante, nota y sesión persisten en el volumen.
+7. Revisar cabeceras: `X-Powered-By` ausente, `Content-Security-Policy`,
+   `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options` y
+   `Referrer-Policy` presentes; rutas internas (`/.env`, `/database.sqlite`,
+   `/backend/...`) no exponen archivos.
+8. Ejecutar el smoke de navegador contra producción: 11/11 checks, 0
+   violaciones axe, sin errores de navegador ni requests externos.
+9. Lighthouse de producción: 6/6 rutas cumplen aserciones (Performance 94–99,
+   Accesibilidad 100, Best Practices 100, CLS 0).
+
+Reproducción:
+
+```bash
+SMOKE_BASE_URL=https://note-management-system-tawny.vercel.app \
+SMOKE_API_ORIGIN=https://backend-production-43294e26.up.railway.app \
+SMOKE_ADMIN_USER=admin SMOKE_ADMIN_PASSWORD='...' \
+SMOKE_SHOTS_DIR="$PWD/docs/capturas/produccion" \
+pnpm smoke:production
+
+# Lighthouse contra producción (desde frontend/)
+ADMIN_USER=admin ADMIN_PASSWORD='...' \
+LIGHTHOUSE_BASE_URL=https://note-management-system-tawny.vercel.app \
+LIGHTHOUSE_API_URL=https://backend-production-43294e26.up.railway.app/api \
+pnpm exec lhci autorun --config=./lighthouserc.cjs
+```
 
 ## 9. Solución de problemas
 
-| Síntoma                                      | Causa probable y solución                                                                          |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| El frontend muestra errores de red o CORS    | `CORS_ORIGIN` no incluye el origen exacto del frontend o `VITE_API_URL` no termina en `/api`       |
-| `CORS_ORIGIN no puede ser '*' en producción` | Define el origen exacto del frontend                                                               |
-| Los datos desaparecen tras un deploy         | Falta el disco/volumen persistente o `DATABASE_PATH` no apunta a `/data/database.sqlite`           |
-| El seed falla en producción                  | Faltan `ADMIN_USER`/`ADMIN_PASSWORD`                                                               |
-| Error de `sqlite3` por `GLIBC_... not found` | La imagen runtime necesita glibc moderna; usa `node:22-trixie-slim` como en el Dockerfile          |
-| `EACCES` al escribir la base                 | El volumen debe ser escribible por el usuario `node` (uid 1000)                                    |
-| `429` en login durante pruebas               | Rate limit de 10 intentos fallidos por IP cada 15 min                                              |
-| El contenedor backend no pasa el healthcheck | Revisa `docker compose logs backend`; confirma que `/api/health` responde dentro de `start_period` |
+| Síntoma                                               | Causa probable y solución                                                                                                                       |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| El frontend muestra errores de red o CORS             | `CORS_ORIGIN` no incluye el origen exacto del frontend o `VITE_API_URL` no termina en `/api`                                                    |
+| `CORS_ORIGIN no puede ser '*' en producción`          | Define el origen exacto del frontend                                                                                                            |
+| Los datos desaparecen tras un deploy                  | Falta el disco/volumen persistente o `DATABASE_PATH` no apunta a `/data/database.sqlite`                                                        |
+| El seed falla en producción                           | Faltan `ADMIN_USER`/`ADMIN_PASSWORD`                                                                                                            |
+| Error de `sqlite3` por `GLIBC_... not found`          | La imagen runtime necesita glibc moderna; usa `node:22-trixie-slim` como en el Dockerfile                                                       |
+| `EACCES` o `SQLITE_CANTOPEN` al escribir la base      | El volumen se monta como root; el entrypoint hace `chown` y baja a `node`. Verifica `DATABASE_PATH=/data/...` y no fijes `USER node` en Railway |
+| `dockerfile invalid: docker VOLUME ... not supported` | Railway no admite `VOLUME` en Dockerfiles; usa un Railway Volume montado en `/data`                                                             |
+| `429` en login durante pruebas                        | Rate limit de 10 intentos fallidos por IP cada 15 min                                                                                           |
+| El contenedor backend no pasa el healthcheck          | Revisa `docker compose logs backend`; confirma que `/api/health` responde dentro de `start_period`                                              |

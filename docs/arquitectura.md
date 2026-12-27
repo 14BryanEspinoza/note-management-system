@@ -188,10 +188,14 @@ de `backend/src/models/`.
 - **Local/Docker**: `docker-compose.yml` levanta `backend` (Node 22 no root,
   volumen `sqlite-data` montado en `/data`, `DATABASE_PATH=/data/database.sqlite`)
   y `frontend` (nginx unprivileged en el puerto 8080, proxy `/api` al backend).
-- **Portafolio (D6)**: frontend estático en Vercel con `VITE_API_URL` apuntando
-  a la API; backend en Render/Railway/Fly con un disco persistente montado en
-  `/data`, `CORS_ORIGIN` con el origen del frontend y seed explícito una sola
-  vez. El detalle operativo está en [despliegue.md](despliegue.md).
+- **Portafolio (D6)**: demo publicada con frontend estático en Vercel
+  (`https://note-management-system-tawny.vercel.app`) y backend en Railway
+  (`https://backend-production-43294e26.up.railway.app`) con volumen de 0.5 GB
+  montado en `/data`, `CORS_ORIGIN` restringido al origen del frontend y seed
+  explícito idempotente. Como Railway monta el volumen como root, el entrypoint
+  ajusta permisos y baja privilegios a `node`. Render/Fly quedan como
+  alternativas. El detalle operativo está en [despliegue.md](despliegue.md) y
+  la verificación en [evidencia-despliegue.md](evidencia-despliegue.md).
 
 ## Decisiones relacionadas
 
