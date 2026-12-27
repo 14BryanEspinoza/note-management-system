@@ -150,12 +150,13 @@ function NotasForm({
         obligatorios.
       </p>
 
-      {estudiantes.length === 0 && (
-        <p id="nota-sin-estudiantes" className="form-hint">
-          Primero debe registrar al menos un estudiante para poder asignar
-          notas.
-        </p>
-      )}
+      <p
+        id="nota-sin-estudiantes"
+        className={`form-hint${estudiantes.length > 0 ? " form-hint--reserved" : ""}`}
+        aria-hidden={estudiantes.length > 0 ? true : undefined}
+      >
+        Primero debe registrar al menos un estudiante para poder asignar notas.
+      </p>
 
       {hasErrors && (
         <div

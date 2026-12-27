@@ -38,6 +38,7 @@ test.describe("mobile navigation", () => {
     await page.keyboard.press("Escape");
     await expect(menuToggle).toHaveAttribute("aria-expanded", "false");
     await expect(menuToggle).toBeFocused();
+    await expectNoAxeViolations(page, "landing page mobile");
 
     await page.keyboard.press("Enter");
     await expect(menuToggle).toHaveAttribute("aria-expanded", "true");

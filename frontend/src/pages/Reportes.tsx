@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import Icon from "../components/Icon";
-import ReportesChart from "../components/ReportesChart";
 import usePageMeta from "../hooks/usePageMeta";
 import { getApiErrorMessage, reportesService } from "../services/api";
 import type { Estadisticas, ReporteGeneralItem } from "../types";
 import { downloadReporteGeneralCsv } from "../utils/reportesCsv";
 import "../style/PageContent.css";
 import "../style/Reportes.css";
+import "../style/Table.css";
+
+const ReportesChart = lazy(() => import("../components/ReportesChart"));
 
 function Reportes() {
   usePageMeta({
@@ -197,7 +199,16 @@ function Reportes() {
 
           <section className="report-panel" aria-labelledby="grafico-title">
             <h2 id="grafico-title">Desempeño Académico</h2>
-            <ReportesChart estudiantes={reporteGeneral} />
+            <Suspense
+              fallback={
+                <div className="state" role="status" aria-live="polite">
+                  <span className="spinner" aria-hidden="true" />
+                  <p>Cargando gráfico...</p>
+                </div>
+              }
+            >
+              <ReportesChart estudiantes={reporteGeneral} />
+            </Suspense>
           </section>
 
           <section

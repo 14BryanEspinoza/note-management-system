@@ -61,6 +61,16 @@ function Dashboard() {
     }
   }, []);
 
+  const displayStats = stats
+    ? {
+        estudiantes: String(stats.totalEstudiantes),
+        notas: String(stats.totalNotas),
+        promedio: String(stats.promedioGeneral),
+      }
+    : loading
+      ? { estudiantes: "—", notas: "—", promedio: "—" }
+      : null;
+
   return (
     <div className="page-content">
       <div className="page-header">
@@ -94,20 +104,26 @@ function Dashboard() {
         </div>
       )}
 
-      {loading ? (
-        <div className="state" role="status" aria-live="polite">
-          <span className="spinner" aria-hidden="true" />
-          <p>Cargando estadísticas...</p>
-        </div>
-      ) : stats ? (
-        <section aria-label="Estadísticas generales">
+      {loading && (
+        <p className="sr-only" role="status" aria-live="polite">
+          Cargando estadísticas...
+        </p>
+      )}
+
+      {displayStats ? (
+        <section aria-labelledby="dashboard-stats-title" aria-busy={loading}>
+          <h2 id="dashboard-stats-title" className="sr-only">
+            Estadísticas generales
+          </h2>
           <div className="dashboard-stats">
             <article className="dashboard-stat">
               <div className="dashboard-stat__icon" aria-hidden="true">
                 <Icon name="students" size={22} />
               </div>
               <h3 className="dashboard-stat__label">Total estudiantes</h3>
-              <p className="dashboard-stat__value">{stats.totalEstudiantes}</p>
+              <p className="dashboard-stat__value">
+                {displayStats.estudiantes}
+              </p>
               <p className="dashboard-stat__hint">
                 Estudiantes registrados en el sistema
               </p>
@@ -117,7 +133,7 @@ function Dashboard() {
                 <Icon name="notes" size={22} />
               </div>
               <h3 className="dashboard-stat__label">Total notas</h3>
-              <p className="dashboard-stat__value">{stats.totalNotas}</p>
+              <p className="dashboard-stat__value">{displayStats.notas}</p>
               <p className="dashboard-stat__hint">Calificaciones ingresadas</p>
             </article>
             <article className="dashboard-stat">
@@ -125,7 +141,7 @@ function Dashboard() {
                 <Icon name="reports" size={22} />
               </div>
               <h3 className="dashboard-stat__label">Promedio general</h3>
-              <p className="dashboard-stat__value">{stats.promedioGeneral}</p>
+              <p className="dashboard-stat__value">{displayStats.promedio}</p>
               <p className="dashboard-stat__hint">
                 Promedio de todas las notas registradas
               </p>
