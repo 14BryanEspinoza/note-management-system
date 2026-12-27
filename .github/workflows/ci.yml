@@ -40,6 +40,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Check bundle budgets and external CDN references
+        run: pnpm audit:bundle
+
       - name: Test with coverage
         run: pnpm test:coverage
 

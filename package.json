@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "packageManager": "pnpm@12.30.1",
   "engines": {
-    "node": ">=20.19.0",
+    "node": ">=22.19.0",
     "pnpm": ">=12"
   },
   "scripts": {
@@ -24,9 +24,12 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present run typecheck",
     "smoke": "pnpm --filter frontend run smoke",
+    "audit:bundle": "node scripts/audit-bundle.mjs",
+    "audit:lighthouse": "pnpm --filter frontend run audit:lighthouse",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.18.0",
     "prettier": "^3.10.3"
   }
 }
