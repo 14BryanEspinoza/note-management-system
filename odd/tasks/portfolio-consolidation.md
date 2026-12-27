@@ -550,18 +550,60 @@ proyecto listo para mostrar.
 
 **Objetivo:** cerrar con trazabilidad y dejar `main`/`develop` sincronizados.
 
-- [ ] **F9-1** Verificación integral final: format:check, lint, typecheck, tests +
+- [x] **F9-1** Verificación integral final: format:check, lint, typecheck, tests +
       cobertura, build, smoke E2E, Lighthouse y smoke contra producción.
-- [ ] **F9-2** Limpiar ramas temporales y archivos de depuración.
-- [ ] **F9-3** PR final `develop → main` con resumen de cambios y evidencia.
-- [ ] **F9-4** Tag firmado (por confirmar `v2.0.0`, dado que el base ya tiene commit
+      **Evidencia:** CI de `main` (`dae66fb`, run `52141096467`) en verde con `validate`
+      (install, lint, format:check, typecheck, build, bundle, coverage) y `e2e`
+      (Playwright/axe, 11/11); sobre la demo publicada: 56/56 checks de API,
+      `smoke:production` 11/11, Lighthouse 6/6 (Performance 97–99, Accesibilidad 100,
+      Best Practices 100, CLS 0) y capturas de producción regeneradas tras el deploy
+      final. Detalle en `docs/evidencia-despliegue.md`.
+- [x] **F9-2** Limpiar ramas temporales y archivos de depuración.
+      **Evidencia:** rama `chore/railway-vercel-deploy` y `chore/final-evidence`
+      eliminadas tras merge; sin archivos temporales versionados (`.vercel`,
+      `.lighthouseci`, `.env*` ignorados); datos de prueba de producción eliminados
+      (5 estudiantes / 15 notas demo restaurados).
+- [x] **F9-3** PR final `develop → main` con resumen de cambios y evidencia.
+      **Evidencia:** PR #1 `develop → main` con resumen, evidencia de producción y
+      checks `validate`/`e2e`/Vercel en verde; merge commit `dae66fb`. PR #2
+      `chore/final-evidence → main` solo actualiza evidencia de cierre y documentación.
+- [x] **F9-4** Tag firmado (por confirmar `v2.0.0`, dado que el base ya tiene commit
       v1.0.0) y GitHub Release opcional con notas/capturas.
-- [ ] **F9-5** Actualizar este archivo con resultados reales, riesgos residuales y
+      **Evidencia:** tag SSH firmado `v2.0.0` sobre `main` y GitHub Release
+      `https://github.com/14BryanEspinoza/note-management-system/releases/tag/v2.0.0`
+      con notas de cambios, demo y evidencia.
+- [x] **F9-5** Actualizar este archivo con resultados reales, riesgos residuales y
       próximos pasos; sincronizar espejo en Engram.
-- [ ] **F9-6** Reporte final al usuario con estado de cada fase y links de demo/repo.
+      **Evidencia:** esta sección y «Resultados de cierre»; espejo de Engram
+      `odd/note-management-system-portfolio/tasks` actualizado tras el merge final.
+- [x] **F9-6** Reporte final al usuario con estado de cada fase y links de demo/repo.
+      **Evidencia:** reporte final entregado al usuario con estado de fases 0–9, demo,
+      API, repo, tag/release y pendientes (F8-8 y próximos pasos).
 
 **Salida:** main/develop sincronizados, tag/release publicado y proyecto listo para
 presentar.
+
+### Resultados de cierre (2026-12-27)
+
+- **Demo:** https://note-management-system-tawny.vercel.app (Vercel, deploy de `main`).
+- **API:** https://backend-production-43294e26.up.railway.app (Railway, volumen
+  persistente en `/data`; deploy `046bb35e-2c64-4db6-aae9-4f6a6047998d`).
+- **Repo/Release:** https://github.com/14BryanEspinoza/note-management-system · tag
+  `v2.0.0`.
+- **Fases:** 0–7 y 9 completas; Fase 8 completa salvo **F8-8** (integración en el
+  portafolio, diferida por el usuario). Fase 10 no iniciada por requerir aprobación.
+- **Ramas:** `main` y `develop` sincronizadas en el merge final; ramas temporales
+  eliminadas.
+- **Riesgos residuales:** (1) Railway no dispara autodeploys en push hasta instalar la
+  GitHub App de Railway en el repo; el deploy se hace con `railway up --service backend
+  --ci`. (2) El plan Free de Railway puede dormir el servicio (cold start) y el volumen
+  es de 0.5 GB. (3) Las credenciales demo son públicas por diseño y los datos se pueden
+  modificar; no usar datos reales. (4) `proyecto-web` sigue sin remoto público
+  verificado; no se enlazó ni se tocó. (5) RDD en OpenCode sigue `unassessable`; no se
+  fabricó aprobación ni se desactivó RDD.
+- **Próximos pasos:** F8-8 cuando el usuario dé acceso al repo del portafolio y su URL
+  pública; opcionalmente instalar la GitHub App de Railway para autodeploys; Fase 10
+  solo con selección explícita.
 
 ### Fase 10 — Opcional (solo con selección explícita posterior)
 
