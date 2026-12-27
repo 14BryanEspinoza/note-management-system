@@ -86,6 +86,16 @@ export default defineConfig(({ mode }) => {
   const siteUrl = normalizeSiteUrl(
     env.VITE_SITE_URL ?? process.env.VITE_SITE_URL,
   );
+  const proxyTarget =
+    process.env.VITE_PROXY_TARGET ||
+    env.VITE_PROXY_TARGET ||
+    "http://localhost:5000";
+  const proxy = {
+    "/api": {
+      target: proxyTarget,
+      changeOrigin: true,
+    },
+  };
 
   return {
     plugins: [
@@ -94,12 +104,10 @@ export default defineConfig(({ mode }) => {
       siteMetadataPlugin(siteUrl),
     ],
     server: {
-      proxy: {
-        "/api": {
-          target: env.VITE_PROXY_TARGET || "http://localhost:5000",
-          changeOrigin: true,
-        },
-      },
+      proxy,
+    },
+    preview: {
+      proxy,
     },
     build: {
       sourcemap: true,

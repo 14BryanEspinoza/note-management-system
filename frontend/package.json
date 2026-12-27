@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "smoke": "playwright test"
+    "smoke": "playwright test",
+    "audit:lighthouse": "node scripts/run-lighthouse.mjs"
   },
   "dependencies": {
     "axios": "^1.18.1",

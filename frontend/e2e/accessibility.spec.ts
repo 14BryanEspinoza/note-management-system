@@ -52,6 +52,40 @@ test.describe("accessibility smoke", () => {
     expectNoBrowserErrors(errors);
   });
 
+  test("contact form validation, 404 and dark theme have no axe violations", async ({
+    page,
+  }) => {
+    const errors = collectPageErrors(page);
+
+    await page.goto("/contacto");
+    await expect(
+      page.getByRole("heading", { name: "Contacto", level: 1 }),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, "contacto page (light theme)");
+
+    await page.getByRole("button", { name: "Enviar mensaje" }).click();
+    await expect(page.getByRole("alert").first()).toContainText(
+      "Revise los campos marcados",
+    );
+    await expectNoAxeViolations(page, "contacto validation errors");
+
+    const themeToggle = page.getByRole("button", { name: "Modo oscuro" });
+    await themeToggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectNoAxeViolations(page, "contacto validation errors (dark)");
+
+    await page.goto("/ruta-inexistente");
+    await expect(
+      page.getByRole("heading", { name: "Página no encontrada" }),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, "not found page (dark theme)");
+
+    await page.getByRole("button", { name: "Modo oscuro" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectNoAxeViolations(page, "not found page (light theme)");
+    expectNoBrowserErrors(errors);
+  });
+
   test("authenticated pages, forms, validation errors and dialog have no axe violations", async ({
     page,
   }) => {
@@ -87,6 +121,7 @@ test.describe("accessibility smoke", () => {
     await expect(
       page.getByRole("cell", { name: "Ana Martínez", exact: true }).first(),
     ).toBeVisible();
+    await expect(page.locator(".chart-wrapper canvas")).toBeVisible();
     await expectNoAxeViolations(page, "reportes page");
 
     await navigateTo(page, "Contactos", "/contactos");
@@ -94,6 +129,36 @@ test.describe("accessibility smoke", () => {
       page.getByRole("heading", { name: "Mensajes de Contacto" }),
     ).toBeVisible();
     await expectNoAxeViolations(page, "contactos page");
+
+    const themeToggle = page.getByRole("button", { name: "Modo oscuro" });
+    await themeToggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectNoAxeViolations(page, "contactos page (dark theme)");
+
+    await navigateTo(page, "Dashboard", "/dashboard");
+    await expect(
+      page.getByRole("heading", { name: "Panel de Control" }),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, "dashboard (dark theme)");
+
+    await navigateTo(page, "Estudiantes", "/estudiantes");
+    await expect(
+      page.getByRole("cell", { name: "001-250101-1001A" }),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, "estudiantes (dark theme)");
+
+    await navigateTo(page, "Notas", "/notas");
+    await expect(
+      page.getByRole("cell", { name: "Programación I" }).first(),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, "notas (dark theme)");
+
+    await navigateTo(page, "Reportes", "/reportes");
+    await expect(
+      page.getByRole("cell", { name: "Ana Martínez", exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.locator(".chart-wrapper canvas")).toBeVisible();
+    await expectNoAxeViolations(page, "reportes (dark theme)");
     expectNoBrowserErrors(errors);
   });
 });

@@ -4,7 +4,7 @@ import {
   LinearScale,
   PointElement,
   LineElement,
-  BarElement,
+  Filler,
   Title,
   Tooltip,
   Legend,
@@ -22,7 +22,7 @@ ChartJS.register(
   LinearScale,
   PointElement,
   LineElement,
-  BarElement,
+  Filler,
   Title,
   Tooltip,
   Legend,
@@ -129,7 +129,12 @@ function ReportesChart({ estudiantes }: ReportesChartProps) {
       role="img"
       aria-label="Gráfico de líneas con el promedio de calificaciones por estudiante"
     >
-      <Line data={chartData} options={options} />
+      <Line
+        data={chartData}
+        options={options}
+        role="presentation"
+        aria-hidden="true"
+      />
     </div>
   );
 }

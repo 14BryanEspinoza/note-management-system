@@ -12,6 +12,7 @@ build/
 coverage/
 playwright-report/
 test-results/
+.lighthouseci/
 .vscode/
 .idea/
 *.log

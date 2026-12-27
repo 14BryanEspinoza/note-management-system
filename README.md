@@ -14,7 +14,7 @@ Sequelize + SQLite (backend).
 
 ## Requisitos
 
-- Node.js 20.19+ o 22 LTS (recomendado 22; ver `.nvmrc`)
+- Node.js 22.19+ (recomendado 22 LTS; ver `.nvmrc`)
 - pnpm 12+
 
 ## Instalación y ejecución
@@ -46,23 +46,25 @@ pnpm dev:frontend
 
 ## Scripts raíz
 
-| Script               | Descripción                                             |
-| -------------------- | ------------------------------------------------------- |
-| `pnpm dev`           | Ejecuta backend y frontend en modo desarrollo           |
-| `pnpm dev:backend`   | Ejecuta solo el backend (`tsx watch`)                   |
-| `pnpm dev:frontend`  | Ejecuta solo el frontend (Vite)                         |
-| `pnpm build`         | Compila backend (`tsc`) y frontend (`vite build`)       |
-| `pnpm start`         | Inicia el backend compilado (`node dist/server.js`)     |
-| `pnpm lint`          | Ejecuta ESLint en todos los paquetes                    |
-| `pnpm format`        | Formatea el código con Prettier                         |
-| `pnpm format:check`  | Verifica el formato sin escribir                        |
-| `pnpm typecheck`     | Verifica tipos de TypeScript en ambos paquetes          |
-| `pnpm check`         | Ejecuta format:check, lint, typecheck y build           |
-| `pnpm test`          | Ejecuta tests unitarios (Vitest) en ambos paquetes      |
-| `pnpm test:coverage` | Ejecuta tests con cobertura y exige umbrales            |
-| `pnpm smoke`         | Ejecuta el smoke E2E con Playwright y axe-core          |
-| `pnpm migrate:grado` | Migra una base antigua con `grado` a `anio`/`trimestre` |
-| `pnpm seed`          | Carga datos demo deterministas (admin desde entorno)    |
+| Script                  | Descripción                                             |
+| ----------------------- | ------------------------------------------------------- |
+| `pnpm dev`              | Ejecuta backend y frontend en modo desarrollo           |
+| `pnpm dev:backend`      | Ejecuta solo el backend (`tsx watch`)                   |
+| `pnpm dev:frontend`     | Ejecuta solo el frontend (Vite)                         |
+| `pnpm build`            | Compila backend (`tsc`) y frontend (`vite build`)       |
+| `pnpm start`            | Inicia el backend compilado (`node dist/server.js`)     |
+| `pnpm lint`             | Ejecuta ESLint en todos los paquetes                    |
+| `pnpm format`           | Formatea el código con Prettier                         |
+| `pnpm format:check`     | Verifica el formato sin escribir                        |
+| `pnpm typecheck`        | Verifica tipos de TypeScript en ambos paquetes          |
+| `pnpm check`            | Ejecuta format:check, lint, typecheck y build           |
+| `pnpm test`             | Ejecuta tests unitarios (Vitest) en ambos paquetes      |
+| `pnpm test:coverage`    | Ejecuta tests con cobertura y exige umbrales            |
+| `pnpm smoke`            | Ejecuta el smoke E2E con Playwright y axe-core          |
+| `pnpm audit:bundle`     | Verifica presupuestos de bundle y ausencia de CDNs      |
+| `pnpm audit:lighthouse` | Ejecuta Lighthouse CI sobre las seis rutas clave        |
+| `pnpm migrate:grado`    | Migra una base antigua con `grado` a `anio`/`trimestre` |
+| `pnpm seed`             | Carga datos demo deterministas (admin desde entorno)    |
 
 ## Pruebas
 
@@ -77,12 +79,22 @@ pnpm dev:frontend
 - Smoke E2E: Playwright/Chromium levanta backend y frontend con una base temporal
   sembrada y recorre login, alta de estudiante y nota, reportes, descarga CSV,
   contacto público, mensajes de contacto, logout, menú móvil, teclado, tema y
-  auditorías axe-core en estados clave. La primera vez instalar el navegador:
+  auditorías axe-core en estados clave. También verifica responsive/overflow en
+  320/375/768/1024/1440 px con tema claro y oscuro, y la hoja de impresión de
+  reportes. La primera vez instalar el navegador:
 
 ```bash
 pnpm --filter frontend exec playwright install chromium
 pnpm smoke
 ```
+
+- Auditorías de rendimiento y bundle: `pnpm build && pnpm audit:bundle` verifica
+  presupuestos de tamaño y ausencia de CDNs/fuentes externas;
+  `pnpm audit:lighthouse` levanta un backend temporal sembrado, compila el frontend
+  con `/api`, ejecuta Lighthouse CI sobre landing, login, dashboard, estudiantes,
+  notas y reportes, y valida accesibilidad, SEO, best practices, CLS y peso. El
+  detalle de resultados, presupuestos y excepciones está en
+  [`docs/auditoria-accesibilidad-rendimiento-seo.md`](docs/auditoria-accesibilidad-rendimiento-seo.md).
 
 ## Estructura
 

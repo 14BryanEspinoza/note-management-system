@@ -113,6 +113,10 @@
   font-size: var(--text-sm);
 }
 
+.form-hint--reserved {
+  visibility: hidden;
+}
+
 .field-hint {
   margin: 0.35rem 0 0;
   color: var(--color-text-muted);

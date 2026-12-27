@@ -207,6 +207,13 @@ function Estudiantes() {
         </div>
       )}
 
+      <EstudiantesForm
+        key={`${estudianteEditar?.id ?? "new"}-${formVersion}`}
+        onSubmit={handleSubmit}
+        estudianteEditar={estudianteEditar}
+        onCancel={handleCancelEdit}
+      />
+
       {!loading && estudiantes.length > 0 && (
         <div className="filter-bar">
           <div className="filter-field">
@@ -294,13 +301,6 @@ function Estudiantes() {
           deletingId={deletingId}
         />
       )}
-
-      <EstudiantesForm
-        key={`${estudianteEditar?.id ?? "new"}-${formVersion}`}
-        onSubmit={handleSubmit}
-        estudianteEditar={estudianteEditar}
-        onCancel={handleCancelEdit}
-      />
 
       <ConfirmDialog
         open={pendingDelete !== null}

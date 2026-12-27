@@ -82,7 +82,7 @@ describe("Reportes page", () => {
     expect(
       screen.getByText("Bajo Desempeño", { selector: "span" }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("reportes-chart")).toHaveTextContent("2");
+    expect(await screen.findByTestId("reportes-chart")).toHaveTextContent("2");
 
     await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
     expect(downloadReporteGeneralCsv).toHaveBeenCalledWith(reporte);
@@ -116,7 +116,7 @@ describe("Reportes page", () => {
     expect(
       screen.getByRole("button", { name: "Imprimir / PDF" }),
     ).toBeDisabled();
-    expect(screen.getByTestId("reportes-chart")).toHaveTextContent("0");
+    expect(await screen.findByTestId("reportes-chart")).toHaveTextContent("0");
   });
 
   it("shows a load error and retries successfully", async () => {
