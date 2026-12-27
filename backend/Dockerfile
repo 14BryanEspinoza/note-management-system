@@ -40,11 +40,12 @@ COPY --chown=node:node backend/docker-entrypoint.sh /usr/local/bin/docker-entryp
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-USER node
-
+# El entrypoint inicia como root para ajustar el dueño del volumen montado por
+# el proveedor y luego ejecuta la app como `node` (ver docker-entrypoint.sh).
 EXPOSE 5000
 
-VOLUME ["/data"]
+# El volumen persistente se declara en docker-compose o en el proveedor
+# (Railway Volume). No usar VOLUME aquí: Railway rechaza esa instrucción.
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=5 \
   CMD node -e "fetch('http://127.0.0.1:5000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
