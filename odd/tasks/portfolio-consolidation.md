@@ -498,20 +498,39 @@ evidencia adjunta.
       **Evidencia:** repo público `14BryanEspinoza/note-management-system` con
       descripción/topics, `main` y `develop` con protección (`enforce_admins`, sin force
       push/borrado, PR obligatorio, conversación resuelta) y checks requeridos `validate`
-      + `e2e`. Homepage queda pendiente hasta contar con URL pública (F8-6).
-- [ ] **F8-6** Deploy según D6: frontend en Vercel con `VITE_API_URL`; backend con
+      + `e2e`. Homepage del repo actualizada con la URL pública en F8-6.
+- [x] **F8-6** Deploy según D6: frontend en Vercel con `VITE_API_URL`; backend con
       volumen persistente y variables de entorno; seed de demo; verificar health, login,
       CRUD, contacto, persistencia tras reinicio, headers/CORS y bloqueo de archivos
       internos.
-      **Estado:** configuración lista (`frontend/vercel.json`, `render.yaml`,
-      `docs/despliegue.md`) y Docker verificado localmente; bloqueado por autorización y
-      credenciales de los proveedores.
-- [ ] **F8-7** Ejecutar smoke contra la URL publicada y guardar evidencia/capturas.
-      **Estado:** bloqueado por F8-6.
+      **Evidencia:** demo publicada el 2026-12-27 con frontend en Vercel
+      (`https://note-management-system-tawny.vercel.app`, Root Directory `frontend`,
+      Node 22.x, `VITE_API_URL`/`VITE_SITE_URL` en Production y Preview) y backend en
+      Railway (`https://backend-production-43294e26.up.railway.app`, servicio `backend`,
+      volumen de 0.5 GB en `/data`, `SEED_ON_START=true` idempotente, CORS restringido
+      al origen de Vercel). Railway rechaza `VOLUME` en el Dockerfile y monta `/data`
+      como root, así que el entrypoint hace `chown` y baja a `node` con `setpriv`
+      (`backend/Dockerfile`, `backend/docker-entrypoint.sh`; commit `2a06a6c`).
+      Verificación de producción en `docs/evidencia-despliegue.md`: 56/56 checks de API
+      (health, 401 sin token, login+CORS, 5 estudiantes/15 notas, contacto CRUD,
+      estudiante/nota/reporte, bloqueo de archivos internos, SPA), persistencia de
+      estudiante/nota/sesión tras `railway service restart`, logout invalida sesión y
+      cabeceras de seguridad presentes sin `X-Powered-By`. Homepage del repo actualizada
+      con la URL pública. Docker Compose local revalidado tras el cambio de entrypoint.
+- [x] **F8-7** Ejecutar smoke contra la URL publicada y guardar evidencia/capturas.
+      **Evidencia:** `pnpm smoke:production` (`frontend/scripts/smoke-production.mjs`,
+      Playwright + axe-core) contra la URL publicada: 11/11 checks, 0 violaciones axe,
+      0 errores de consola y 0 requests externos; capturas de producción en
+      `docs/capturas/produccion/` (landing, dashboard, estudiantes, reportes,
+      dashboard-móvil). Lighthouse de producción con `lhci autorun`: 6/6 rutas cumplen
+      aserciones (Performance 94–99, Accesibilidad 100, Best Practices 100, CLS 0).
+      Evidencia completa en `docs/evidencia-despliegue.md`; README y `docs/` actualizados
+      con URL, credenciales demo y resultados reales.
 - [ ] **F8-8** Integrar el proyecto en el portafolio: link al repo y demo, caso de
       estudio breve, capturas y stack; si el repo de portafolio está disponible, agregar
       la ficha o actualizar el proyecto existente.
-      **Estado:** pendiente de acceso al repo de portafolio y URL pública.
+      **Estado:** diferido por el usuario; requiere acceso al repo de portafolio y su
+      URL pública verificada. No se tocó `proyecto-web` ni se inventaron enlaces.
 - [x] **F8-9** Actualizar README/entregables del donante solo si D7 lo requiere; no
       dejar referencias confusas al proyecto viejo.
       **Evidencia:** README y docs distinguen este repo como app activa y aclaran que
@@ -520,7 +539,9 @@ evidencia adjunta.
 - [x] **Verificación Fase 8:** `pnpm install --frozen-lockfile`, `format:check`, `lint`,
       `typecheck`, `build`, `audit:bundle`, `test:coverage` (backend 56 / frontend 93) y
       `smoke` (11/11) pasan; `capture:screenshots` regeneró las 8 capturas; Docker
-      Compose build/up/health/persistencia verificado localmente.
+      Compose build/up/health/persistencia verificado localmente. Sobre la demo publicada:
+      56/56 checks de API, persistencia tras reinicio, `smoke:production` 11/11 y
+      Lighthouse 6/6 (ver `docs/evidencia-despliegue.md`).
 
 **Salida:** CI en verde, deploy verificado de punta a punta, documentación al día y
 proyecto listo para mostrar.

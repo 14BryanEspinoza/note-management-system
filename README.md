@@ -8,25 +8,35 @@ académicos. Monorepo con **React + Vite** en el frontend y **Node.js + Express
   en contenedores.
 
 * **Repositorio:** https://github.com/14BryanEspinoza/note-management-system
-* **Demo pública:** pendiente de despliegue (Fase 8, tareas F8-6/F8-7). No hay
-  una URL pública verificada todavía; esta sección se actualizará al publicar
-  el frontend en Vercel y la API con volumen persistente.
+* **Demo pública:** https://note-management-system-tawny.vercel.app (Vercel)
+* **API:** https://backend-production-43294e26.up.railway.app/api (Railway)
 * **Licencia:** Apache 2.0 (ver [`LICENSE`](LICENSE))
 * **Idioma:** interfaz, README y documentación en español; código,
   configuración y commits en inglés.
 
-> **Estado:** rama `develop` en consolidación para portafolio. El plan de
-> trabajo está en
+> **Estado:** aplicación desplegada en Vercel (frontend) y Railway (API con
+> volumen SQLite persistente). El plan de trabajo está en
 > [`odd/tasks/portfolio-consolidation.md`](odd/tasks/portfolio-consolidation.md).
 > La aplicación activa es este repositorio; no confundir con el proyecto
 > académico donante.
 
 ## Demo y credenciales
 
-El despliegue público está pendiente de autorización y credenciales de los
-proveedores. En local, tras `pnpm seed` (o con Docker Compose y
-`SEED_ON_START=true`), la base demo contiene el administrador definido por
-`ADMIN_USER`, `ADMIN_PASSWORD` y `ADMIN_NAME`:
+- **URL:** https://note-management-system-tawny.vercel.app
+- **Usuario demo:** `admin`
+- **Contraseña demo:** `Demo-Admin-2026!`
+
+La demo pública está sembrada con datos ficticios (5 estudiantes y 15 notas).
+La contraseña es intencionalmente pública y dedicada a la demo: no ingreses
+datos personales ni reutilices credenciales reales, porque cualquier visitante
+con acceso puede crear, editar o eliminar registros. La API corre en Railway
+con un volumen persistente montado en `/data`; en el plan gratuito el servicio
+puede dormir tras unos minutos sin tráfico, por lo que la primera petición
+puede tardar unos segundos.
+
+En local, tras `pnpm seed` (o con Docker Compose y `SEED_ON_START=true`), la
+base demo contiene el administrador definido por `ADMIN_USER`, `ADMIN_PASSWORD`
+y `ADMIN_NAME`:
 
 - Si **no** defines esas variables (por ejemplo, sin `backend/.env`), el
   fallback de desarrollo es `admin` / `admin123` y el seed solo está permitido
@@ -37,14 +47,17 @@ proveedores. En local, tras `pnpm seed` (o con Docker Compose y
 - En `NODE_ENV=production` el seed exige `ADMIN_USER` y `ADMIN_PASSWORD` y no
   usa el fallback `admin123`.
 
-Para una demo pública, configura credenciales dedicadas y rotables en el panel
-del proveedor; nunca publiques credenciales personales ni reutilices las de
-desarrollo.
+Al desplegar tu propia copia, configura credenciales dedicadas y rotables en
+el panel del proveedor; nunca publiques credenciales personales ni reutilices
+las de desarrollo.
 
 ## Capturas
 
 Capturas generadas con datos demo ficticios mediante
-`pnpm capture:screenshots` (ver [`docs/README.md`](docs/README.md)):
+`pnpm capture:screenshots` (ver [`docs/README.md`](docs/README.md)). Las
+capturas de la demo publicada están en
+[`docs/capturas/produccion/`](docs/capturas/produccion/) y la evidencia de
+verificación en [`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md):
 
 | Vista                       | Captura                                                 |
 | --------------------------- | ------------------------------------------------------- |
@@ -79,16 +92,16 @@ Capturas generadas con datos demo ficticios mediante
 
 ## Stack
 
-| Capa       | Tecnologías                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------- |
-| Frontend   | React 19, Vite 8, React Router 7, Axios, Chart.js / react-chartjs-2                                |
-| Backend    | Node.js 22+, Express 5, Sequelize 6, `sqlite3`, Zod                                                |
-| Lenguaje   | TypeScript estricto en ambos paquetes                                                              |
-| Monorepo   | pnpm workspaces (`pnpm-lock.yaml` único)                                                           |
-| Pruebas    | Vitest, Supertest, React Testing Library, Playwright + `@axe-core/playwright`                      |
-| Calidad    | ESLint 9, Prettier, `audit-bundle`, Lighthouse CI (`@lhci/cli`)                                    |
-| Despliegue | Docker multi-stage (Node no root + nginx unprivileged), Docker Compose, Vercel, Render/Railway/Fly |
-| CI         | GitHub Actions (`validate` y `e2e`)                                                                |
+| Capa       | Tecnologías                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| Frontend   | React 19, Vite 8, React Router 7, Axios, Chart.js / react-chartjs-2                                            |
+| Backend    | Node.js 22+, Express 5, Sequelize 6, `sqlite3`, Zod                                                            |
+| Lenguaje   | TypeScript estricto en ambos paquetes                                                                          |
+| Monorepo   | pnpm workspaces (`pnpm-lock.yaml` único)                                                                       |
+| Pruebas    | Vitest, Supertest, React Testing Library, Playwright + `@axe-core/playwright`                                  |
+| Calidad    | ESLint 9, Prettier, `audit-bundle`, Lighthouse CI (`@lhci/cli`)                                                |
+| Despliegue | Docker multi-stage (Node no root + nginx unprivileged), Docker Compose, Vercel + Railway (volumen persistente) |
+| CI         | GitHub Actions (`validate` y `e2e`)                                                                            |
 
 Versión de Node: `>=22.19.0` (`.nvmrc` fija 22). Versión de pnpm fijada en
 `packageManager`: `pnpm@12.30.1`.
@@ -119,7 +132,8 @@ En desarrollo, Vite sirve el frontend en `http://localhost:5173` y reenvía
 `/api` al backend en `http://localhost:5000`. En Docker Compose, nginx sirve el
 build y reenvía `/api/` al servicio `backend`; SQLite vive en el volumen
 `sqlite-data` montado en `/data`. En producción separada, el frontend estático
-se sirve en Vercel y la API en un contenedor con volumen persistente.
+se sirve en Vercel y la API en un contenedor de Railway con volumen persistente
+en `/data`.
 
 Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md) y
 [`docs/adr/`](docs/adr/README.md).
@@ -192,11 +206,17 @@ Todos se ejecutan desde la raíz:
 | `pnpm test`                | Ejecuta tests unitarios (Vitest)                                      |
 | `pnpm test:coverage`       | Ejecuta tests con cobertura y exige umbrales                          |
 | `pnpm smoke`               | Ejecuta los 11 tests E2E de Playwright/axe-core                       |
+| `pnpm smoke:production`    | Smoke Playwright/axe contra la URL publicada (requiere `SMOKE_*`)     |
 | `pnpm audit:bundle`        | Verifica presupuestos de bundle y ausencia de CDNs/fuentes externas   |
 | `pnpm audit:lighthouse`    | Ejecuta Lighthouse CI sobre seis rutas clave (opcional)               |
 | `pnpm capture:screenshots` | Regenera las capturas de `docs/capturas/` con datos demo              |
 | `pnpm seed`                | Carga datos demo (`-- --force` recrea; usar solo en bases temporales) |
 | `pnpm migrate:grado`       | Migra una base antigua con `grado` a `anio`/`trimestre`               |
+
+`pnpm smoke:production` requiere `SMOKE_BASE_URL`, `SMOKE_ADMIN_USER` y
+`SMOKE_ADMIN_PASSWORD`; `SMOKE_API_ORIGIN` y `SMOKE_SHOTS_DIR` son opcionales.
+El ejemplo de uso y los resultados están en
+[`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md).
 
 Prettier ignora `odd/`, lockfile, archivos SQLite, `dist`, coberturas y
 reportes.
@@ -355,12 +375,23 @@ documentados en
 
 ## Deploy
 
+- **Demo desplegada:** frontend en
+  [Vercel](https://note-management-system-tawny.vercel.app) y API en Railway
+  (`https://backend-production-43294e26.up.railway.app`) con volumen
+  persistente en `/data`, seed idempotente y CORS restringido al origen de
+  Vercel. Verificación en
+  [`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md).
 - **Frontend (Vercel):** `frontend/vercel.json` define build Vite, rewrites SPA
-  y cabeceras de caché/seguridad. Configura Root Directory `frontend`,
-  `VITE_API_URL=https://api.example.com/api` y `VITE_SITE_URL`.
-- **Backend (Render/Railway/Fly):** `backend/Dockerfile` multi-stage con
-  usuario no root y `/data` persistente; `render.yaml` incluye el blueprint con
-  disco, healthcheck `/api/health`, `CORS_ORIGIN` y credenciales secretas.
+  y cabeceras de caché/seguridad. El proyecto usa Root Directory `frontend`
+  (con archivos fuente fuera del root incluidos), Node 22.x,
+  `VITE_API_URL=https://backend-production-43294e26.up.railway.app/api` y
+  `VITE_SITE_URL=https://note-management-system-tawny.vercel.app`.
+- **Backend (Railway):** `backend/Dockerfile` multi-stage con usuario final no
+  root (`node`) y `/data` persistente; Railway usa
+  `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`, volumen de 0.5 GB en `/data` y
+  variables `NODE_ENV`, `PORT`, `DATABASE_PATH`, `CORS_ORIGIN`, `ADMIN_*`,
+  `SESSION_HOURS`, `SEED_ON_START`. `render.yaml` queda como alternativa con
+  disco persistente en Render.
 - **Local/Compose:** `docker compose up -d --build` con volumen
   `sqlite-data`.
 
@@ -377,8 +408,10 @@ verificación y solución de problemas en
 - [`docs/seguridad.md`](docs/seguridad.md) — medidas y checklist de producción.
 - [`docs/contribuir.md`](docs/contribuir.md) — entorno, ramas, commits y
   revisión.
-- [`docs/despliegue.md`](docs/despliegue.md) — Docker, Vercel y proveedores
-  con volumen persistente.
+- [`docs/despliegue.md`](docs/despliegue.md) — Docker, Vercel y Railway con
+  volumen persistente.
+- [`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md) — evidencia
+  de verificación de la demo publicada y capturas de producción.
 - [`docs/adr/`](docs/adr/README.md) — decisiones de arquitectura.
 - [`docs/auditoria-accesibilidad-rendimiento-seo.md`](docs/auditoria-accesibilidad-rendimiento-seo.md)
   — auditoría de accesibilidad, rendimiento y SEO.

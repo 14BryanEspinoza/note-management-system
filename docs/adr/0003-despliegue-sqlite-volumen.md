@@ -45,3 +45,11 @@ los datos entre despliegues y sea reproducible en local con Docker.
   otra plataforma similar; sin disco, la base se pierde en cada deploy.
 - Las copias de seguridad son copias del archivo SQLite (o `sqlite3 .backup`).
 - El backend no expone archivos estáticos ni la base; solo `/api/*`.
+
+## Estado de implementación
+
+La demo del portafolio se desplegó el 2026-12-27 con el frontend en Vercel y la
+API en Railway (plan Free, volumen de 0.5 GB montado en `/data`). Railway monta
+el volumen como root, por lo que el entrypoint del backend hace `chown` del
+directorio de datos y baja privilegios a `node` con `setpriv`. Evidencia en
+[../evidencia-despliegue.md](../evidencia-despliegue.md).

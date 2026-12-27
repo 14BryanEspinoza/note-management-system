@@ -55,7 +55,7 @@ verificación para un despliegue público. Para el contrato de la API, consulta
 - Nginx (Docker) añade `X-Content-Type-Options`, `X-Frame-Options: DENY` y
   `Referrer-Policy`, y escucha en un puerto no privilegiado (8080) como usuario
   `nginx`. En Vercel las cabeceras están en `frontend/vercel.json`.
-- En producción, sirve frontend y API por HTTPS (Vercel y Render lo hacen por
+- En producción, sirve frontend y API por HTTPS (Vercel y Railway lo hacen por
   defecto). Configura `CORS_ORIGIN` con el origen HTTPS exacto del frontend.
 
 ## Validación y manejo de errores
@@ -98,7 +98,7 @@ servidor` (`500`) sin stack ni SQL. En desarrollo tampoco se envían trazas
 
 - El token se guarda en `localStorage` (`note-management.auth.token`) y se
   envía como Bearer. Esto simplifica el despliegue cross-origin (Vercel +
-  Render) sin cookies; implica que la seguridad depende de evitar XSS en la
+  Railway) sin cookies; implica que la seguridad depende de evitar XSS en la
   SPA (React escapa el contenido por defecto y no se usa `dangerouslySetInnerHTML`
   ni recursos de terceros).
 - Ante un `401` en cualquier endpoint distinto de login, el interceptor borra

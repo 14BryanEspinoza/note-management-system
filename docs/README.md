@@ -9,7 +9,9 @@ código, la configuración y los commits están en inglés.
 - [API](api.md) — endpoints, autenticación, validación, códigos de error y
   ejemplos con `curl`.
 - [Despliegue](despliegue.md) — Docker Compose local, Vercel para el frontend y
-  Render (u otra plataforma con volumen persistente) para la API.
+  Railway (u otra plataforma con volumen persistente) para la API.
+- [Evidencia del despliegue](evidencia-despliegue.md) — URLs publicadas,
+  comprobaciones API/navegador/Lighthouse y capturas de producción.
 - [Seguridad](seguridad.md) — autenticación, sesiones, cabeceras, límites,
   variables sensibles y lista de verificación de producción.
 - [Contribuir](contribuir.md) — entorno local, ramas, commits, pruebas y
@@ -22,7 +24,9 @@ código, la configuración y los commits están en inglés.
 ## Capturas
 
 Todas las capturas se generan con datos demo ficticios sobre una base SQLite
-temporal usando `pnpm capture:screenshots`:
+temporal usando `pnpm capture:screenshots`. Las capturas de la demo publicada
+están en [`capturas/produccion/`](capturas/produccion/) y se generan con
+`pnpm smoke:production`:
 
 | Vista                       | Captura                                            |
 | --------------------------- | -------------------------------------------------- |
