@@ -1,5 +1,5 @@
 # Render Blueprint for the API with a persistent SQLite disk.
-# The frontend is deployed separately on Vercel (see docs/despliegue.md).
+# The frontend is deployed separately on Vercel (see README.md).
 services:
   - type: web
     name: note-management-system-api

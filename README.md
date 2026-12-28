@@ -1,94 +1,91 @@
 # Sistema de Gestión Académica
 
-Aplicación web full-stack para gestionar estudiantes, notas y reportes
-académicos. Monorepo con **React + Vite** en el frontend y **Node.js + Express
+[![CI](https://github.com/14BryanEspinoza/note-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/14BryanEspinoza/note-management-system/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/Demo-Vercel-black?logo=vercel)](https://note-management-system-tawny.vercel.app/)
+[![API](https://img.shields.io/badge/API-Railway-0B0D0E?logo=railway)](https://backend-production-43294e26.up.railway.app/api/health)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-- Sequelize + SQLite** en el backend, escrito en TypeScript, con autenticación
-  por sesiones, pruebas automatizadas, auditorías de accesibilidad y despliegue
-  en contenedores.
+> Aplicación web full-stack para gestionar estudiantes, notas y reportes académicos de una institución educativa. Frontend con **React 19 + Vite 8** y backend con **Node.js + Express 5 + Sequelize 6 + SQLite**, escrito en **TypeScript** estricto, con autenticación por sesiones en servidor, pruebas automatizadas, auditorías de accesibilidad y despliegue en **Vercel + Railway**.
 
-* **Repositorio:** https://github.com/14BryanEspinoza/note-management-system
-* **Demo pública:** https://note-management-system-tawny.vercel.app (Vercel)
-* **API:** https://backend-production-43294e26.up.railway.app/api (Railway)
-* **Licencia:** Apache 2.0 (ver [`LICENSE`](LICENSE))
-* **Idioma:** interfaz, README y documentación en español; código,
-  configuración y commits en inglés.
+![Vista previa del dashboard](docs/capturas/produccion/dashboard.jpg)
 
-> **Estado:** aplicación desplegada en Vercel (frontend) y Railway (API con
-> volumen SQLite persistente). El plan de trabajo está en
-> [`odd/tasks/portfolio-consolidation.md`](odd/tasks/portfolio-consolidation.md).
-> La aplicación activa es este repositorio; no confundir con el proyecto
-> académico donante.
+---
 
-## Demo y credenciales
+## Demo
 
-- **URL:** https://note-management-system-tawny.vercel.app
+- **Aplicación:** <https://note-management-system-tawny.vercel.app/>
+- **API:** <https://backend-production-43294e26.up.railway.app/api>
 - **Usuario demo:** `admin`
 - **Contraseña demo:** `Demo-Admin-2026!`
 
-La demo pública está sembrada con datos ficticios (5 estudiantes y 15 notas).
-La contraseña es intencionalmente pública y dedicada a la demo: no ingreses
-datos personales ni reutilices credenciales reales, porque cualquier visitante
-con acceso puede crear, editar o eliminar registros. La API corre en Railway
-con un volumen persistente montado en `/data`; en el plan gratuito el servicio
-puede dormir tras unos minutos sin tráfico, por lo que la primera petición
-puede tardar unos segundos.
+La demo pública está sembrada con datos ficticios: 5 estudiantes y 15 notas. La contraseña es intencionalmente pública y dedicada a la demo; **no ingreses datos personales ni reutilices credenciales reales**, porque cualquier visitante puede crear, editar o eliminar registros.
 
-En local, tras `pnpm seed` (o con Docker Compose y `SEED_ON_START=true`), la
-base demo contiene el administrador definido por `ADMIN_USER`, `ADMIN_PASSWORD`
-y `ADMIN_NAME`:
+La API corre en Railway con un volumen SQLite persistente en `/data`. En el plan gratuito el servicio puede dormir tras varios minutos sin tráfico, por lo que la primera petición puede tardar unos segundos.
 
-- Si **no** defines esas variables (por ejemplo, sin `backend/.env`), el
-  fallback de desarrollo es `admin` / `admin123` y el seed solo está permitido
-  fuera de producción.
-- Si copias `backend/.env.example` o el `.env.example` raíz de Docker, el seed
-  usa los valores de ese archivo (los ejemplos traen placeholders como
-  `change-me` / `change-me-strong-password`; edítalos antes de sembrar).
-- En `NODE_ENV=production` el seed exige `ADMIN_USER` y `ADMIN_PASSWORD` y no
-  usa el fallback `admin123`.
+---
 
-Al desplegar tu propia copia, configura credenciales dedicadas y rotables en
-el panel del proveedor; nunca publiques credenciales personales ni reutilices
-las de desarrollo.
+## Inicio rápido
 
-## Capturas
+### Requisitos
 
-Capturas generadas con datos demo ficticios mediante
-`pnpm capture:screenshots` (ver [`docs/README.md`](docs/README.md)). Las
-capturas de la demo publicada están en
-[`docs/capturas/produccion/`](docs/capturas/produccion/) y la evidencia de
-verificación en [`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md):
+- **Node.js:** `>=22.19.0` (`.nvmrc` fija Node 22).
+- **pnpm:** `12.30.1` (versión declarada en `packageManager`).
+- **Opcional:** Docker y Docker Compose para el stack contenedorizado.
+- **Opcional:** Chromium de Playwright para `pnpm smoke` y `pnpm audit:lighthouse`.
 
-| Vista                       | Captura                                                 |
-| --------------------------- | ------------------------------------------------------- |
-| Landing pública             | ![Landing](docs/capturas/landing.jpg)                   |
-| Inicio de sesión            | ![Login](docs/capturas/login.jpg)                       |
-| Dashboard                   | ![Dashboard](docs/capturas/dashboard.jpg)               |
-| Estudiantes                 | ![Estudiantes](docs/capturas/estudiantes.jpg)           |
-| Notas                       | ![Notas](docs/capturas/notas.jpg)                       |
-| Reportes y estadísticas     | ![Reportes](docs/capturas/reportes.jpg)                 |
-| Dashboard en tema oscuro    | ![Dashboard oscuro](docs/capturas/dashboard-oscuro.jpg) |
-| Dashboard en móvil (390 px) | ![Dashboard móvil](docs/capturas/dashboard-movil.jpg)   |
+### Instalación y desarrollo
 
-## Funcionalidades
+```bash
+git clone https://github.com/14BryanEspinoza/note-management-system.git
+cd note-management-system
+pnpm install --frozen-lockfile
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 
-- **Landing pública** con presentación del sistema, sección de características
-  y formulario de contacto (`POST /api/contactos` con rate limit).
-- **Autenticación** con inicio/cierre de sesión, sesión persistida en el
-  servidor, expiración configurable y rutas privadas protegidas.
-- **Dashboard** con indicadores generales y accesos rápidos.
-- **Estudiantes:** alta, edición, eliminación y listado con validación de
-  `numeroIdentificacion` único, `anio` (1–5), `trimestre` (1–3) y correo.
-- **Notas:** registro y edición por estudiante y materia, con calificación
-  entre 0 y 100; al eliminar un estudiante se eliminan sus notas en cascada.
-- **Reportes:** promedios por estudiante, ranking, gráfico por materia
-  (Chart.js cargado de forma diferida), exportación CSV segura contra inyección
-  de fórmulas y hoja de impresión institucional.
-- **Mensajes de contacto:** bandeja privada para revisar y eliminar mensajes.
-- **Tema claro/oscuro**, diseño responsive (320–1440 px), modo de impresión y
-  metadatos SEO/Open Graph con `noindex` en vistas privadas.
-- **Accesibilidad:** auditorías `axe-core` (WCAG 2.0/2.1/2.2 A y AA) sin
-  violaciones; navegación por teclado, foco visible, menú móvil accesible.
+# Define ADMIN_USER/ADMIN_PASSWORD en backend/.env antes del seed
+# (o elimínalos para usar el fallback de desarrollo admin/admin123)
+pnpm seed
+pnpm dev
+```
+
+- Backend: <http://localhost:5000> (`GET /api/health`).
+- Frontend: <http://localhost:5173> (proxy `/api` al backend).
+- Login local: credenciales definidas en `backend/.env`; sin `ADMIN_USER`/`ADMIN_PASSWORD` el fallback de desarrollo es `admin` / `admin123`.
+
+Los dos paquetes también se pueden ejecutar por separado con `pnpm dev:backend` y `pnpm dev:frontend`.
+
+### Verificaciones y build
+
+```bash
+pnpm check             # format:check + lint + typecheck + build
+pnpm audit:bundle      # Presupuestos de bundle y 0 CDNs/fuentes externas
+pnpm test:coverage     # Tests unitarios con umbrales de cobertura
+pnpm smoke             # 11 tests E2E de Playwright + axe-core
+```
+
+Instalación del navegador para E2E:
+
+```bash
+pnpm --filter frontend exec playwright install chromium
+```
+
+### Docker Compose
+
+```bash
+cp .env.example .env
+# Edita ADMIN_USER y ADMIN_PASSWORD
+SEED_ON_START=true docker compose up -d --build
+curl http://localhost:8080/api/health
+docker compose down
+```
+
+- Frontend: <http://localhost:8080> (nginx unprivileged con proxy `/api/`).
+- Backend: solo en la red interna, puerto 5000.
+- Volumen `sqlite-data` montado en `/data` con `DATABASE_PATH=/data/database.sqlite`.
+- `SEED_ON_START=true` ejecuta el seed idempotente; `SEED_FORCE=true` recrea los datos demo y solo debe usarse de forma explícita.
+- `docker compose down -v` elimina el volumen y los datos.
+
+---
 
 ## Stack
 
@@ -103,166 +100,80 @@ verificación en [`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md):
 | Despliegue | Docker multi-stage (Node no root + nginx unprivileged), Docker Compose, Vercel + Railway (volumen persistente) |
 | CI         | GitHub Actions (`validate` y `e2e`)                                                                            |
 
-Versión de Node: `>=22.19.0` (`.nvmrc` fija 22). Versión de pnpm fijada en
-`packageManager`: `pnpm@12.30.1`.
-
-## Arquitectura
-
-```text
-note-management-system/
-├── backend/          API REST Express + Sequelize + SQLite + Zod
-│   ├── src/          app, server, config, middleware, routes, controllers,
-│   │                 models, validation, services, scripts, tests
-│   ├── Dockerfile    multi-stage; runtime no root con /data persistente
-│   └── docker-entrypoint.sh
-├── frontend/         SPA React + Vite (páginas, componentes, contexto, estilos)
-│   ├── e2e/          Playwright: smoke, axe, responsive e impresión
-│   ├── Dockerfile    build + nginx unprivileged con proxy /api
-│   ├── nginx.conf
-│   └── vercel.json
-├── docs/             arquitectura, API, ADRs, seguridad, contribución,
-│                     despliegue, auditoría y capturas
-├── scripts/          audit-bundle.mjs
-├── docker-compose.yml
-├── render.yaml
-└── .github/workflows/ci.yml
-```
-
-En desarrollo, Vite sirve el frontend en `http://localhost:5173` y reenvía
-`/api` al backend en `http://localhost:5000`. En Docker Compose, nginx sirve el
-build y reenvía `/api/` al servicio `backend`; SQLite vive en el volumen
-`sqlite-data` montado en `/data`. En producción separada, el frontend estático
-se sirve en Vercel y la API en un contenedor de Railway con volumen persistente
-en `/data`.
-
-Más detalle en [`docs/arquitectura.md`](docs/arquitectura.md) y
-[`docs/adr/`](docs/adr/README.md).
-
-## Requisitos
-
-- Node.js 22.19 o superior (recomendado 22 LTS).
-- pnpm 12+.
-- Opcional: Docker y Docker Compose para el stack contenedorizado.
-- Opcional: Chromium de Playwright para `pnpm smoke` y
-  `pnpm audit:lighthouse`.
-
-## Instalación y ejecución local
-
-```bash
-git clone https://github.com/14BryanEspinoza/note-management-system.git
-cd note-management-system
-pnpm install --frozen-lockfile
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-# Define ADMIN_USER/ADMIN_PASSWORD en backend/.env (o elimínalos para usar el
-# fallback de desarrollo admin/admin123 antes de ejecutar el seed)
-pnpm seed
-pnpm dev
-```
-
-- Backend: `http://localhost:5000` (`GET /api/health`).
-- Frontend: `http://localhost:5173` (proxy `/api` al backend).
-- Login local: el usuario y la contraseña definidos en `backend/.env`. Si no
-  defines `ADMIN_USER`/`ADMIN_PASSWORD`, el fallback de desarrollo es
-  `admin` / `admin123`; si copiaste el ejemplo tal cual, la contraseña es
-  `change-me` hasta que la edites.
-
-También se pueden ejecutar por separado con `pnpm dev:backend` y
-`pnpm dev:frontend`.
-
-### Docker Compose
-
-```bash
-cp .env.example .env
-# edita ADMIN_USER y ADMIN_PASSWORD
-SEED_ON_START=true docker compose up -d --build
-curl http://localhost:8080/api/health
-docker compose down
-```
-
-- Frontend: `http://localhost:8080` (nginx unprivileged en el puerto 8080).
-- Backend: solo en la red interna, puerto 5000.
-- Volumen `sqlite-data` en `/data` con `DATABASE_PATH=/data/database.sqlite`.
-- `SEED_ON_START=true` ejecuta el seed idempotente; `SEED_FORCE=true` solo debe
-  usarse de forma explícita para recrear datos demo.
-- `docker compose down -v` borra el volumen y los datos.
+---
 
 ## Scripts
 
 Todos se ejecutan desde la raíz:
 
-| Script                     | Descripción                                                           |
-| -------------------------- | --------------------------------------------------------------------- |
-| `pnpm dev`                 | Ejecuta backend y frontend en modo desarrollo                         |
-| `pnpm dev:backend`         | Ejecuta solo el backend (`tsx watch`)                                 |
-| `pnpm dev:frontend`        | Ejecuta solo el frontend (Vite)                                       |
-| `pnpm build`               | Compila backend (`tsc`) y frontend (`vite build`)                     |
-| `pnpm start`               | Inicia el backend compilado (`node dist/server.js`)                   |
-| `pnpm lint`                | Ejecuta ESLint en ambos paquetes                                      |
-| `pnpm format`              | Formatea con Prettier                                                 |
-| `pnpm format:check`        | Verifica el formato sin escribir                                      |
-| `pnpm typecheck`           | Verifica tipos de TypeScript en ambos paquetes                        |
-| `pnpm check`               | Ejecuta `format:check`, `lint`, `typecheck` y `build`                 |
-| `pnpm test`                | Ejecuta tests unitarios (Vitest)                                      |
-| `pnpm test:coverage`       | Ejecuta tests con cobertura y exige umbrales                          |
-| `pnpm smoke`               | Ejecuta los 11 tests E2E de Playwright/axe-core                       |
-| `pnpm smoke:production`    | Smoke Playwright/axe contra la URL publicada (requiere `SMOKE_*`)     |
-| `pnpm audit:bundle`        | Verifica presupuestos de bundle y ausencia de CDNs/fuentes externas   |
-| `pnpm audit:lighthouse`    | Ejecuta Lighthouse CI sobre seis rutas clave (opcional)               |
-| `pnpm capture:screenshots` | Regenera las capturas de `docs/capturas/` con datos demo              |
-| `pnpm seed`                | Carga datos demo (`-- --force` recrea; usar solo en bases temporales) |
-| `pnpm migrate:grado`       | Migra una base antigua con `grado` a `anio`/`trimestre`               |
+| Script                     | Descripción                                                         |
+| -------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                 | Ejecuta backend y frontend en modo desarrollo                       |
+| `pnpm dev:backend`         | Ejecuta solo el backend (`tsx watch`)                               |
+| `pnpm dev:frontend`        | Ejecuta solo el frontend (Vite)                                     |
+| `pnpm build`               | Compila backend (`tsc`) y frontend (`vite build`)                   |
+| `pnpm start`               | Inicia el backend compilado (`node dist/server.js`)                 |
+| `pnpm lint`                | Ejecuta ESLint en ambos paquetes                                    |
+| `pnpm format`              | Formatea con Prettier                                               |
+| `pnpm format:check`        | Verifica el formato sin escribir                                    |
+| `pnpm typecheck`           | Verifica tipos de TypeScript en ambos paquetes                      |
+| `pnpm check`               | Ejecuta `format:check`, `lint`, `typecheck` y `build`               |
+| `pnpm test`                | Ejecuta tests unitarios (Vitest)                                    |
+| `pnpm test:coverage`       | Ejecuta tests con cobertura y exige umbrales                        |
+| `pnpm smoke`               | Ejecuta los 11 tests E2E de Playwright/axe-core                     |
+| `pnpm smoke:production`    | Smoke Playwright/axe contra la URL publicada (`SMOKE_*`)            |
+| `pnpm audit:bundle`        | Verifica presupuestos de bundle y ausencia de CDNs/fuentes externas |
+| `pnpm audit:lighthouse`    | Ejecuta Lighthouse CI sobre seis rutas clave (opcional)             |
+| `pnpm capture:screenshots` | Regenera las capturas de `docs/capturas/` con datos demo            |
+| `pnpm seed`                | Carga datos demo (`-- --force` recrea; solo en bases temporales)    |
+| `pnpm migrate:grado`       | Migra una base antigua con `grado` a `anio`/`trimestre`             |
 
-`pnpm smoke:production` requiere `SMOKE_BASE_URL`, `SMOKE_ADMIN_USER` y
-`SMOKE_ADMIN_PASSWORD`; `SMOKE_API_ORIGIN` y `SMOKE_SHOTS_DIR` son opcionales.
-El ejemplo de uso y los resultados están en
-[`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md).
+`pnpm smoke:production` requiere `SMOKE_BASE_URL`, `SMOKE_ADMIN_USER` y `SMOKE_ADMIN_PASSWORD`; `SMOKE_API_ORIGIN` y `SMOKE_SHOTS_DIR` son opcionales.
 
-Prettier ignora `odd/`, lockfile, archivos SQLite, `dist`, coberturas y
-reportes.
+---
 
-## Variables de entorno
+## Estructura del proyecto
 
-Los ejemplos están en `backend/.env.example`, `frontend/.env.example` y
-`.env.example` (raíz, para Docker Compose). Nunca se versionan `.env` reales.
+```text
+note-management-system/
+├── backend/                  API REST Express + Sequelize + SQLite + Zod
+│   ├── src/                  app, server, config, middleware, routes, controllers,
+│   │                         models, validation, services, scripts y tests
+│   ├── Dockerfile            multi-stage; runtime no root con /data persistente
+│   └── docker-entrypoint.sh
+├── frontend/                 SPA React + Vite (páginas, componentes, contexto, estilos)
+│   ├── e2e/                  Playwright: smoke, axe, responsive e impresión
+│   ├── Dockerfile            build + nginx unprivileged con proxy /api
+│   ├── nginx.conf
+│   └── vercel.json
+├── docs/capturas/            capturas de la interfaz (demo y producción)
+├── scripts/                  audit-bundle.mjs
+├── docker-compose.yml
+├── render.yaml               alternativa de deploy con disco persistente
+└── .github/workflows/ci.yml
+```
 
-### Backend
+En desarrollo, Vite sirve el frontend en `http://localhost:5173` y reenvía `/api` al backend en `http://localhost:5000`. En Docker Compose, nginx sirve el build y reenvía `/api/` al servicio `backend`; SQLite vive en el volumen `sqlite-data` montado en `/data`. En producción separada, el frontend estático se sirve en Vercel y la API en un contenedor de Railway con volumen persistente en `/data`.
 
-| Variable         | Default                 | Notas                                                                |
-| ---------------- | ----------------------- | -------------------------------------------------------------------- |
-| `NODE_ENV`       | `development`           | `production` activa validaciones y exige credenciales de seed        |
-| `PORT`           | `5000`                  | Puerto HTTP del backend                                              |
-| `DATABASE_PATH`  | `./database.sqlite`     | Absoluta o relativa a `backend/`; la carpeta se crea automáticamente |
-| `CORS_ORIGIN`    | `http://localhost:5173` | Orígenes permitidos separados por coma; `*` prohibido en producción  |
-| `SESSION_HOURS`  | `8`                     | Duración de sesión en horas (1–168)                                  |
-| `ADMIN_USER`     | —                       | Usuario del seed; obligatorio para sembrar en producción             |
-| `ADMIN_PASSWORD` | —                       | Contraseña del seed; obligatoria en producción                       |
-| `ADMIN_NAME`     | `Administrador`         | Nombre del administrador del seed                                    |
+---
 
-Alias heredados soportados: `SEED_ADMIN_USUARIO`, `SEED_ADMIN_PASSWORD`,
-`SEED_ADMIN_NOMBRE`. En Compose se añaden `SEED_ON_START` y `SEED_FORCE` (ver
-[`docs/despliegue.md`](docs/despliegue.md)).
+## Funcionalidades
 
-### Frontend
+- **Landing pública** con presentación del sistema, características y formulario de contacto (`POST /api/contactos` con rate limit).
+- **Autenticación** con inicio/cierre de sesión, sesión persistida en el servidor, expiración configurable y rutas privadas protegidas.
+- **Dashboard** con indicadores generales y accesos rápidos.
+- **Estudiantes:** alta, edición, eliminación, búsqueda y listado con validación de `numeroIdentificacion` único, `anio` (1–5), `trimestre` (1–3) y correo.
+- **Notas:** registro y edición por estudiante y materia, con calificación entre 0 y 100; al eliminar un estudiante se eliminan sus notas en cascada.
+- **Reportes:** promedios por estudiante, ranking, gráfico por materia (Chart.js cargado de forma diferida), exportación CSV segura contra inyección de fórmulas y hoja de impresión institucional.
+- **Mensajes de contacto:** bandeja privada para revisar y eliminar mensajes.
+- **Tema claro/oscuro**, diseño responsive (320–1440 px), modo de impresión y metadatos SEO/Open Graph con `noindex` en vistas privadas.
+- **Accesibilidad:** auditorías `axe-core` (WCAG 2.0/2.1/2.2 A y AA) sin violaciones; navegación por teclado, foco visible y menú móvil accesible.
 
-| Variable        | Default | Notas                                                                |
-| --------------- | ------- | -------------------------------------------------------------------- |
-| `VITE_API_URL`  | `/api`  | URL base de la API; en Vercel debe ser absoluta y terminar en `/api` |
-| `VITE_SITE_URL` | vacío   | Origen público del frontend para canonical, Open Graph y sitemap     |
-
-`VITE_*` se incrusta en tiempo de build; si cambia, hay que reconstruir.
-
-### Docker Compose
-
-`FRONTEND_PORT` (8080), `CORS_ORIGIN`, `VITE_SITE_URL`, `SESSION_HOURS`,
-`ADMIN_NAME`, `ADMIN_USER`, `ADMIN_PASSWORD`, `SEED_ON_START` y `SEED_FORCE`.
-Detalle en [`docs/despliegue.md`](docs/despliegue.md).
+---
 
 ## API
 
-Base: `/api`. Autenticación con `Authorization: Bearer <token>` en endpoints
-privados. Validación estricta con Zod (campos desconocidos → `400`), cuerpo
-JSON limitado a `100kb`.
+Base: `/api`. Autenticación con `Authorization: Bearer <token>` en endpoints privados. Validación estricta con Zod (campos desconocidos → `400`), cuerpo JSON limitado a `100kb`.
 
 | Método | Endpoint                       | Acceso  | Descripción                                 |
 | ------ | ------------------------------ | ------- | ------------------------------------------- |
@@ -287,46 +198,64 @@ JSON limitado a `100kb`.
 | GET    | `/api/reportes/estadisticas`   | Sesión  | Indicadores generales                       |
 | GET    | `/api/reportes/estudiante/:id` | Sesión  | Reporte individual con notas                |
 
-Contrato completo, códigos de error y ejemplos `curl` en
-[`docs/api.md`](docs/api.md).
+### Modelo de datos
 
-## Modelo de datos
-
-- **Estudiantes:** `id`, `nombre`, `apellido`, `numeroIdentificacion` (único),
-  `anio` (1–5), `trimestre` (1–3), `correo` (opcional), timestamps.
-- **Notas:** `id`, `estudianteId` (FK con `ON DELETE CASCADE`), `materia`,
-  `calificacion` (0–100), timestamps.
+- **Estudiantes:** `id`, `nombre`, `apellido`, `numeroIdentificacion` (único), `anio` (1–5), `trimestre` (1–3), `correo` (opcional), timestamps.
+- **Notas:** `id`, `estudianteId` (FK con `ON DELETE CASCADE`), `materia`, `calificacion` (0–100), timestamps.
 - **Usuarios:** `id`, `nombre`, `usuario` (único), `passwordHash`, `salt`.
 - **Sesiones:** `id`, `usuarioId` (FK), `token` (único), `expiraAt` indexado.
 - **Contactos:** `id`, `nombre`, `correo`, `asunto`, `mensaje`, timestamps.
 
-SQLite se abre con `PRAGMA foreign_keys = ON`. Al arrancar se ejecuta
-`sequelize.sync()` sin `force` ni `alter`: solo crea tablas faltantes. Si una
-base antigua usa la columna `grado`, el servidor se detiene y pide ejecutar
-`pnpm migrate:grado` (script explícito que respalda los datos antes de migrar).
+SQLite se abre con `PRAGMA foreign_keys = ON`. Al arrancar se ejecuta `sequelize.sync()` sin `force` ni `alter`: solo crea tablas faltantes. Si una base antigua usa la columna `grado`, el servidor se detiene y pide ejecutar `pnpm migrate:grado` (script explícito que respalda los datos antes de migrar).
 
-## Autenticación y seguridad
+---
 
-- Contraseñas con `scrypt` + salt aleatorio de 16 bytes y comparación con
-  `crypto.timingSafeEqual`; tiempo de respuesta uniforme ante usuario
-  inexistente.
-- Tokens de sesión aleatorios de 32 bytes (64 hex) persistidos en SQLite con
-  expiración (`SESSION_HOURS`); logout revoca en servidor y limpieza periódica
-  de sesiones vencidas.
-- Rate limit en login (10 intentos fallidos / 15 min / IP) y contacto (20 /
-  15 min / IP). `trust proxy` de un salto para funcionar detrás de nginx,
-  Render, Railway o Fly.
-- `helmet` con CSP y cabeceras de seguridad, `X-Powered-By` desactivado, CORS
-  por lista blanca, JSON limitado a `100kb`, validación Zod estricta sin mass
-  assignment y errores `500` genéricos sin stack ni SQL.
-- El backend no sirve archivos estáticos ni la base; el frontend SPA guarda el
-  token en `localStorage`, sin CDNs ni fuentes externas, y neutraliza fórmulas
-  en CSV.
+## Variables de entorno
 
-Lista de verificación de producción y limitaciones conocidas en
-[`docs/seguridad.md`](docs/seguridad.md).
+Los ejemplos están en `backend/.env.example`, `frontend/.env.example` y `.env.example` (raíz, para Docker Compose). Nunca se versionan `.env` reales.
 
-## Pruebas y calidad
+### Backend
+
+| Variable         | Default                 | Notas                                                                |
+| ---------------- | ----------------------- | -------------------------------------------------------------------- |
+| `NODE_ENV`       | `development`           | `production` activa validaciones y exige credenciales de seed        |
+| `PORT`           | `5000`                  | Puerto HTTP del backend                                              |
+| `DATABASE_PATH`  | `./database.sqlite`     | Absoluta o relativa a `backend/`; la carpeta se crea automáticamente |
+| `CORS_ORIGIN`    | `http://localhost:5173` | Orígenes permitidos separados por coma; `*` prohibido en producción  |
+| `SESSION_HOURS`  | `8`                     | Duración de sesión en horas (1–168)                                  |
+| `ADMIN_USER`     | —                       | Usuario del seed; obligatorio para sembrar en producción             |
+| `ADMIN_PASSWORD` | —                       | Contraseña del seed; obligatoria en producción                       |
+| `ADMIN_NAME`     | `Administrador`         | Nombre del administrador del seed                                    |
+
+Alias heredados soportados: `SEED_ADMIN_USUARIO`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NOMBRE`.
+
+### Frontend
+
+| Variable        | Default | Notas                                                                |
+| --------------- | ------- | -------------------------------------------------------------------- |
+| `VITE_API_URL`  | `/api`  | URL base de la API; en Vercel debe ser absoluta y terminar en `/api` |
+| `VITE_SITE_URL` | vacío   | Origen público del frontend para canonical, Open Graph y sitemap     |
+
+`VITE_*` se incrusta en tiempo de build; si cambia, hay que reconstruir.
+
+### Docker Compose
+
+`FRONTEND_PORT` (8080), `CORS_ORIGIN`, `VITE_SITE_URL`, `SESSION_HOURS`, `ADMIN_NAME`, `ADMIN_USER`, `ADMIN_PASSWORD`, `SEED_ON_START` y `SEED_FORCE`.
+
+---
+
+## Accesibilidad y rendimiento
+
+- **axe-core (WCAG 2.0/2.1/2.2 A y AA):** 0 violaciones en páginas públicas y privadas, formularios, errores, diálogo de confirmación, 404, menú móvil y temas claro/oscuro.
+- **Teclado y foco:** menú móvil operable por teclado con `Escape`, foco visible, etiquetas asociadas y jerarquía de encabezados correcta.
+- **Lighthouse de producción (2026-12-27):** 6/6 rutas cumplen todas las aserciones; Performance 97–99, Accesibilidad 100, Best Practices 100, CLS 0 y SEO 100 en la landing (`61` intencional por `noindex` en login y rutas privadas).
+- **Bundle:** presupuestos cumplidos y 0 referencias a Google Fonts o CDNs externos (`pnpm audit:bundle`).
+- **Responsive:** sin overflow horizontal de 320 a 1440 px y modo de impresión verificado.
+- **Smoke de producción:** 11/11 comprobaciones con Playwright + axe-core, 0 errores de consola y 0 requests externos inesperados.
+
+---
+
+## Calidad y CI/CD
 
 ```bash
 pnpm install --frozen-lockfile
@@ -339,89 +268,65 @@ pnpm test:coverage
 pnpm smoke
 ```
 
-- **Backend:** Vitest + Supertest contra SQLite temporal por archivo; cubre
-  auth/sesiones, rate limits, CRUD, validaciones, cascada, contactos, reportes,
-  seed, health y errores.
-- **Frontend:** Vitest + React Testing Library con API mockeada; cubre auth,
-  rutas protegidas, interceptor 401, formularios, tablas, CSV, tema y páginas.
-- **Cobertura:** umbrales v8 de 85 % en líneas, funciones y statements; 80 % en
-  ramas, en ambos paquetes.
-- **E2E:** Playwright/Chromium levanta backend y frontend con base temporal
-  sembrada y ejecuta 11 pruebas: smoke funcional, auditorías `axe-core`, menú
-  móvil, responsive sin overflow (320/375/768/1024/1440 px), temas e impresión.
-  Instalación del navegador:
-  `pnpm --filter frontend exec playwright install chromium`.
-- **Rendimiento y bundle:** `pnpm audit:bundle` aplica presupuestos de tamaño y
-  exige 0 referencias a CDNs/Google Fonts. `pnpm audit:lighthouse` es opcional
-  (6 rutas, accesibilidad, SEO, CLS y peso) y no está cableado en CI para evitar
-  inestabilidad; los resultados locales están en
-  [`docs/auditoria-accesibilidad-rendimiento-seo.md`](docs/auditoria-accesibilidad-rendimiento-seo.md).
-- **CI (`.github/workflows/ci.yml`):** jobs `validate` (instalación con
-  lockfile, format:check, lint, typecheck, build, `audit:bundle`, cobertura y
-  artefactos) y `e2e` (smoke, reporte y trazas de Playwright), con
-  `concurrency`, `permissions: contents: read` y timeouts. `main` exige ambos
-  checks y revisión de administrador.
+- **Backend:** Vitest + Supertest contra SQLite temporal por archivo; cubre auth/sesiones, rate limits, CRUD, validaciones, cascada, contactos, reportes, seed, health y errores.
+- **Frontend:** Vitest + React Testing Library con API mockeada; cubre auth, rutas protegidas, interceptor 401, formularios, tablas, CSV, tema y páginas.
+- **Cobertura:** umbrales v8 de 85 % en líneas, funciones y statements; 80 % en ramas, en ambos paquetes.
+- **E2E:** Playwright/Chromium levanta backend y frontend con base temporal sembrada y ejecuta 11 pruebas: smoke funcional, auditorías `axe-core`, menú móvil, responsive sin overflow e impresión.
+- **CI (`.github/workflows/ci.yml`):** jobs `validate` (instalación con lockfile, lint, format:check, typecheck, build, `audit:bundle`, cobertura y artefactos) y `e2e` (Chromium, `pnpm smoke` y reportes), con `concurrency`, `permissions: contents: read` y timeouts. `main` exige ambos checks y PR obligatorio.
 
-## Accesibilidad
+---
 
-La interfaz cumple WCAG 2.0/2.1/2.2 A y AA según `axe-core`: 0 violaciones en
-páginas públicas y privadas, formularios, errores, diálogo de confirmación,
-menú móvil y temas claro/oscuro. Incluye etiquetas asociadas, `aria-*`
-apropiados, foco visible, contraste AA, jerarquía de encabezados correcta,
-estado de carga anunciado y estilos de impresión. Resultados y excepciones
-justificadas (SEO `noindex` en rutas privadas, medición Lighthouse local)
-documentados en
-[`docs/auditoria-accesibilidad-rendimiento-seo.md`](docs/auditoria-accesibilidad-rendimiento-seo.md).
+## Seguridad
 
-## Deploy
+- Contraseñas con `scrypt` + salt aleatorio de 16 bytes y comparación con `crypto.timingSafeEqual`; tiempo de respuesta uniforme ante usuario inexistente.
+- Tokens de sesión aleatorios de 32 bytes (64 hex) persistidos en SQLite con expiración (`SESSION_HOURS`); logout revoca en servidor y limpia sesiones vencidas.
+- Rate limit en login (10 intentos fallidos / 15 min / IP) y contacto (20 / 15 min / IP). `trust proxy` de un salto para funcionar detrás de nginx, Vercel, Railway o Render.
+- `helmet` con CSP y cabeceras de seguridad, `X-Powered-By` desactivado, CORS por lista blanca, JSON limitado a `100kb`, validación Zod estricta sin mass assignment y errores `500` genéricos sin stack ni SQL.
+- El backend no sirve archivos estáticos ni la base; la SPA guarda el token en `localStorage`, no carga CDNs ni fuentes externas y neutraliza fórmulas en CSV.
 
-- **Demo desplegada:** frontend en
-  [Vercel](https://note-management-system-tawny.vercel.app) y API en Railway
-  (`https://backend-production-43294e26.up.railway.app`) con volumen
-  persistente en `/data`, seed idempotente y CORS restringido al origen de
-  Vercel. Verificación en
-  [`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md).
-- **Frontend (Vercel):** `frontend/vercel.json` define build Vite, rewrites SPA
-  y cabeceras de caché/seguridad. El proyecto usa Root Directory `frontend`
-  (con archivos fuente fuera del root incluidos), Node 22.x,
-  `VITE_API_URL=https://backend-production-43294e26.up.railway.app/api` y
-  `VITE_SITE_URL=https://note-management-system-tawny.vercel.app`.
-- **Backend (Railway):** `backend/Dockerfile` multi-stage con usuario final no
-  root (`node`) y `/data` persistente; Railway usa
-  `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`, volumen de 0.5 GB en `/data` y
-  variables `NODE_ENV`, `PORT`, `DATABASE_PATH`, `CORS_ORIGIN`, `ADMIN_*`,
-  `SESSION_HOURS`, `SEED_ON_START`. `render.yaml` queda como alternativa con
-  disco persistente en Render.
-- **Local/Compose:** `docker compose up -d --build` con volumen
-  `sqlite-data`.
+---
 
-Guía paso a paso, variables, seed idempotente, persistencia, backups,
-verificación y solución de problemas en
-[`docs/despliegue.md`](docs/despliegue.md).
+## Despliegue y CI
 
-## Documentación
+- **Demo desplegada:** frontend en [Vercel](https://note-management-system-tawny.vercel.app/) y API en [Railway](https://backend-production-43294e26.up.railway.app) con volumen persistente en `/data`, seed idempotente (`SEED_ON_START=true`, `SEED_FORCE=false`) y CORS restringido al origen de Vercel.
+- **Frontend (Vercel):** `frontend/vercel.json` define build Vite, rewrites SPA y cabeceras de caché/seguridad. El proyecto usa Root Directory `frontend`, Node 22.x, `VITE_API_URL=https://backend-production-43294e26.up.railway.app/api` y `VITE_SITE_URL=https://note-management-system-tawny.vercel.app`; Vercel publica automáticamente desde `main`.
+- **Backend (Railway):** `backend/Dockerfile` multi-stage con usuario final no root (`node`); Railway usa `RAILWAY_DOCKERFILE_PATH=backend/Dockerfile`, volumen de 0.5 GB en `/data` y variables `NODE_ENV`, `PORT`, `DATABASE_PATH`, `CORS_ORIGIN`, `ADMIN_*`, `SESSION_HOURS`, `SEED_ON_START`. Railway rechaza `VOLUME` en el Dockerfile y monta `/data` como root, así que el entrypoint hace `chown` del directorio de datos y baja privilegios a `node` con `setpriv`.
+- **Autodeploys de Railway:** el servicio quedó vinculado al repo y rama `main`, pero los push no disparan builds hasta instalar la GitHub App de Railway; mientras tanto se despliega con `railway up --service backend --ci`.
+- **Local/Compose:** `docker compose up -d --build` con volumen `sqlite-data`.
+- **Verificación de producción:** 56/56 comprobaciones de API (health, 401 sin token, login + CORS, CRUD, contacto, reportes, bloqueo de archivos internos, cabeceras y persistencia tras reinicio), smoke de navegador 11/11 y Lighthouse 6/6.
 
-- [`docs/README.md`](docs/README.md) — índice de documentación.
-- [`docs/arquitectura.md`](docs/arquitectura.md) — arquitectura, flujos y
-  modelo.
-- [`docs/api.md`](docs/api.md) — contrato REST y ejemplos.
-- [`docs/seguridad.md`](docs/seguridad.md) — medidas y checklist de producción.
-- [`docs/contribuir.md`](docs/contribuir.md) — entorno, ramas, commits y
-  revisión.
-- [`docs/despliegue.md`](docs/despliegue.md) — Docker, Vercel y Railway con
-  volumen persistente.
-- [`docs/evidencia-despliegue.md`](docs/evidencia-despliegue.md) — evidencia
-  de verificación de la demo publicada y capturas de producción.
-- [`docs/adr/`](docs/adr/README.md) — decisiones de arquitectura.
-- [`docs/auditoria-accesibilidad-rendimiento-seo.md`](docs/auditoria-accesibilidad-rendimiento-seo.md)
-  — auditoría de accesibilidad, rendimiento y SEO.
+---
+
+## Capturas
+
+| Vista                       | Captura                                                 |
+| --------------------------- | ------------------------------------------------------- |
+| Landing pública             | ![Landing](docs/capturas/landing.jpg)                   |
+| Inicio de sesión            | ![Login](docs/capturas/login.jpg)                       |
+| Dashboard                   | ![Dashboard](docs/capturas/dashboard.jpg)               |
+| Estudiantes                 | ![Estudiantes](docs/capturas/estudiantes.jpg)           |
+| Notas                       | ![Notas](docs/capturas/notas.jpg)                       |
+| Reportes y estadísticas     | ![Reportes](docs/capturas/reportes.jpg)                 |
+| Dashboard en tema oscuro    | ![Dashboard oscuro](docs/capturas/dashboard-oscuro.jpg) |
+| Dashboard en móvil (390 px) | ![Dashboard móvil](docs/capturas/dashboard-movil.jpg)   |
+
+Las capturas de la demo publicada están en `docs/capturas/produccion/`.
+
+---
+
+## Decisiones de diseño
+
+- **TypeScript estricto + pnpm workspaces:** un solo lockfile y tipos compartidos entre frontend y backend.
+- **`anio` (1–5) + `trimestre` (1–3):** modelo estructurado en lugar de `grado` libre, con migración explícita (`pnpm migrate:grado`).
+- **Sesiones en servidor:** token Bearer persistido en SQLite con expiración y revocación en logout, sin cookies cross-site.
+- **SQLite con volumen persistente:** simple y reproducible para portafolio; una sola réplica y backups por copia del archivo.
+- **CSS con design tokens:** tema claro/oscuro, impresión y responsive sin framework de estilos.
+- **Idioma:** interfaz, README y documentación en español; código, configuración y commits en inglés.
+
+---
 
 ## Licencia y créditos
 
 - Licencia **Apache 2.0**: ver [`LICENSE`](LICENSE).
-- Proyecto desarrollado como trabajo académico y modernizado para portafolio
-  por Bryan Espinoza (`14BryanEspinoza`).
-- Los informes y entregables académicos históricos del proyecto donante
-  (`proyecto-web`) no forman parte de esta aplicación ni se copian en este
-  monorepo; se conservan en el repositorio donante, que no tiene una URL
-  pública verificada al cierre de esta fase.
+- Proyecto académico modernizado para portafolio por Bryan Espinoza ([`14BryanEspinoza`](https://github.com/14BryanEspinoza)).
+- Repositorio: <https://github.com/14BryanEspinoza/note-management-system>

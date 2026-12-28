@@ -10,7 +10,4 @@ pnpm-lock.yaml
 *.sqlite-shm
 *.sqlite-wal
 odd/
-development-steps.md
-problem.md
-project-guide.md
 LICENSE
