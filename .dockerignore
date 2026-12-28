@@ -13,9 +13,6 @@
 **/.env.*.local
 docs
 odd
-development-steps.md
-problem.md
-project-guide.md
 README.md
 LICENSE
 frontend/e2e
