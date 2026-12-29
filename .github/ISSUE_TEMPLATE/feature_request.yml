@@ -1,0 +1,61 @@
+name: Feature request
+description: Suggest a new feature or improvement for the project.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an improvement. Please describe the problem, the proposed solution and how completion should be verified.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What problem or limitation does this feature address?
+      placeholder: Describe the use case and why the current behavior is not enough.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or implementation you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria / roadmap
+      description: List concrete, testable criteria and any roadmap or priority context.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+        Roadmap / priority notes: ...
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you considered and why they are less suitable.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project does this affect?
+      options:
+        - Frontend
+        - Backend
+        - API documentation
+        - DevOps and CI
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions and did not find a similar request.
+          required: true
