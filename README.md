@@ -1,3 +1,7 @@
+<p align="center">
+  <strong>Español</strong> · <a href="./README.en.md">English</a>
+</p>
+
 # Sistema de Gestión Académica
 
 [![CI](https://github.com/14BryanEspinoza/note-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/14BryanEspinoza/note-management-system/actions/workflows/ci.yml)
@@ -175,6 +179,8 @@ En desarrollo, Vite sirve el frontend en `http://localhost:5173` y reenvía `/ap
 
 Base: `/api`. Autenticación con `Authorization: Bearer <token>` en endpoints privados. Validación estricta con Zod (campos desconocidos → `400`), cuerpo JSON limitado a `100kb`.
 
+**Documentación de la API:** Swagger UI self-hosted en [`/api/docs`](https://backend-production-43294e26.up.railway.app/api/docs) y especificación OpenAPI 3.1 en [`/api/openapi.json`](https://backend-production-43294e26.up.railway.app/api/openapi.json) (en local: `http://localhost:5000/api/docs`).
+
 | Método | Endpoint                       | Acceso  | Descripción                                 |
 | ------ | ------------------------------ | ------- | ------------------------------------------- |
 | GET    | `/api/health`                  | Público | Estado del servicio y de SQLite             |
@@ -282,7 +288,7 @@ pnpm smoke
 - Tokens de sesión aleatorios de 32 bytes (64 hex) persistidos en SQLite con expiración (`SESSION_HOURS`); logout revoca en servidor y limpia sesiones vencidas.
 - Rate limit en login (10 intentos fallidos / 15 min / IP) y contacto (20 / 15 min / IP). `trust proxy` de un salto para funcionar detrás de nginx, Vercel, Railway o Render.
 - `helmet` con CSP y cabeceras de seguridad, `X-Powered-By` desactivado, CORS por lista blanca, JSON limitado a `100kb`, validación Zod estricta sin mass assignment y errores `500` genéricos sin stack ni SQL.
-- El backend no sirve archivos estáticos ni la base; la SPA guarda el token en `localStorage`, no carga CDNs ni fuentes externas y neutraliza fórmulas en CSV.
+- El backend solo sirve la API y los assets locales de Swagger UI (no la base ni archivos de usuario); la SPA guarda el token en `localStorage`, no carga CDNs ni fuentes externas y neutraliza fórmulas en CSV.
 
 ---
 
@@ -321,7 +327,7 @@ Las capturas de la demo publicada están en `docs/capturas/produccion/`.
 - **Sesiones en servidor:** token Bearer persistido en SQLite con expiración y revocación en logout, sin cookies cross-site.
 - **SQLite con volumen persistente:** simple y reproducible para portafolio; una sola réplica y backups por copia del archivo.
 - **CSS con design tokens:** tema claro/oscuro, impresión y responsive sin framework de estilos.
-- **Idioma:** interfaz, README y documentación en español; código, configuración y commits en inglés.
+- **Idioma:** interfaz y documentación principal en español, con README en inglés; código, configuración y commits en inglés.
 
 ---
 
