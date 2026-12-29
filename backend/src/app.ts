@@ -8,6 +8,7 @@ import reportesRoutes from "./routes/reportesRoutes";
 import healthRoutes from "./routes/healthRoutes";
 import authRoutes from "./routes/authRoutes";
 import contactosRoutes from "./routes/contactosRoutes";
+import docsRoutes from "./routes/docsRoutes";
 import { authMiddleware } from "./middleware/authMiddleware";
 import { requestLogger } from "./middleware/requestLogger";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
@@ -38,6 +39,7 @@ app.use(cors(corsOptions));
 
 app.use(express.json({ limit: "100kb" }));
 
+app.use("/api", docsRoutes);
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/contactos", contactosRoutes);
